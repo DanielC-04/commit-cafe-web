@@ -10,6 +10,7 @@
     puede parar (WCAG 2.2.2).
 */
 import EstudioIlustracion from "./EstudioIlustracion.astro";
+import PausaEstudio from "./PausaEstudio.astro";
 import { datosDeEscena } from "../lib/escena";
 import { INFO_TEMAS, TEMAS } from "../lib/temas";
 
@@ -80,29 +81,13 @@ const datos = await datosDeEscena("general");
     </div>
   </div>
 
-  <button class="portada__pausa" type="button" hidden data-pausa-estudio>
-    Pausar el estudio
-  </button>
+  <div class="portada__pausa">
+    <PausaEstudio />
+  </div>
 </section>
 
 <script>
   import "../scripts/estudio/montar";
-
-  // Botón de pausa: para el vapor (CSS) y, si está cargada, la escena 3D.
-  const escena = document.querySelector<HTMLElement>(".portada__escena");
-  const boton = document.querySelector<HTMLButtonElement>(
-    "[data-pausa-estudio]",
-  );
-  if (escena && boton) {
-    boton.hidden = false;
-    boton.addEventListener("click", () => {
-      const pausado = escena.classList.toggle("pausado");
-      boton.textContent = pausado ? "Reanudar el estudio" : "Pausar el estudio";
-      escena.dispatchEvent(
-        new CustomEvent("estudio:pausa", { detail: pausado }),
-      );
-    });
-  }
 </script>
 
 <style>
@@ -138,10 +123,6 @@ const datos = await datosDeEscena("general");
   .estudio-marco:global(.con-3d) :global(.estudio) {
     visibility: hidden;
   }
-  /* Pausa: el vapor de la ilustración también se queda quieto. */
-  .pausado :global(*) {
-    animation-play-state: paused;
-  }
 
   .portada__contenido {
     padding: var(--espacio-8) var(--espacio-4) var(--espacio-12);
@@ -175,51 +156,6 @@ const datos = await datosDeEscena("general");
     flex-wrap: wrap;
     gap: var(--espacio-3);
   }
-  .boton {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--espacio-3);
-    min-block-size: 3.125rem;
-    padding-inline: var(--espacio-4) var(--espacio-5);
-    border-radius: var(--radio);
-    background: var(--vivo);
-    color: var(--carbon);
-    font-family: var(--fuente-titulos);
-    font-weight: 700;
-    text-decoration: none;
-  }
-  .boton--linea {
-    padding-inline: var(--espacio-5);
-    background: transparent;
-    color: var(--texto);
-    box-shadow: inset 0 0 0 1px var(--crema-apagada);
-  }
-  .boton--linea:hover {
-    box-shadow: inset 0 0 0 2px var(--texto);
-  }
-  /* Tacita que se llena al pasar el ratón o enfocar el botón. */
-  .tacita {
-    position: relative;
-    inline-size: 1.125rem;
-    block-size: 1rem;
-    border: 2px solid currentColor;
-    border-block-start: 0;
-    border-radius: 0 0 6px 6px;
-    overflow: hidden;
-  }
-  .tacita::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: currentColor;
-    transform-origin: bottom;
-    scale: 1 0.25;
-  }
-  .boton:hover .tacita::after,
-  .boton:focus-visible .tacita::after {
-    scale: 1 1;
-  }
-
   /* La comanda: ticket con bordes de papel picado (solo en pantallas anchas). */
   .comanda {
     display: none;
@@ -273,23 +209,6 @@ const datos = await datosDeEscena("general");
   .portada__pausa {
     justify-self: end;
     margin: 0 var(--espacio-4) var(--espacio-4);
-    min-block-size: var(--objetivo-tactil);
-    padding-inline: var(--espacio-4);
-    border: var(--borde);
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--carbon) 80%, transparent);
-    color: var(--texto-suave);
-    font-size: var(--texto-sm);
-    cursor: pointer;
-  }
-  .portada__pausa:hover {
-    color: var(--texto);
-  }
-  /* Con "reducir movimiento" nada se mueve: el botón sobra. */
-  @media (prefers-reduced-motion: reduce) {
-    .portada__pausa {
-      display: none;
-    }
   }
 
   /* Escritorio: el estudio llena la pantalla y el texto va encima. */
@@ -344,15 +263,6 @@ const datos = await datosDeEscena("general");
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .boton {
-      transition: translate 0.25s ease-out;
-    }
-    .boton:hover {
-      translate: 0 -2px;
-    }
-    .tacita::after {
-      transition: scale 0.4s ease-out;
-    }
     /* La comanda "se imprime" una vez al llegar. */
     @keyframes imprimir {
       from {

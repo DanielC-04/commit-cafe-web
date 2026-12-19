@@ -2,22 +2,24 @@
 /*
   Inicio: la receta (spec 7.2, boceto rediseno.html).
   Portada con el estudio a pantalla completa y los pasos de la receta:
-  1 Moler (los temas), 2 Filtrar (el log) y 3 Servir (video y Taller),
-  con la cafetera lateral. Probar (contacto) llega en el siguiente PR.
+  1 Moler (los temas), 2 Filtrar (el log), 3 Servir (video y Taller) y
+  4 Probar (contacto), con la cafetera lateral.
 */
 import DeskLayout from "../layouts/DeskLayout.astro";
 import Portada from "../components/Portada.astro";
 import Moler from "../components/receta/Moler.astro";
 import Filtrar from "../components/receta/Filtrar.astro";
 import Servir from "../components/receta/Servir.astro";
+import Probar from "../components/receta/Probar.astro";
 import Cafetera from "../components/receta/Cafetera.astro";
 import { SITE } from "../site";
 
-/* Pasos que ya existen en la página (Probar llega en la parte 6). */
+/* Los cuatro pasos de la receta, para la cafetera lateral. */
 const PASOS = [
   { id: "paso-1", numero: 1, nombre: "Moler" },
   { id: "paso-2", numero: 2, nombre: "Filtrar" },
   { id: "paso-3", numero: 3, nombre: "Servir" },
+  { id: "paso-4", numero: 4, nombre: "Probar" },
 ];
 
 const jsonLd = {
@@ -48,5 +50,6 @@ const jsonLd = {
   <Filtrar />
 
   <Servir />
+  <Probar />
   <Cafetera pasos={PASOS} />
 </DeskLayout>

@@ -1,0 +1,203 @@
+---
+/*
+  Paso 4 · Probar (spec 7.2): la taza servida, vista desde arriba (taza C).
+  Es el contacto: el correo dentro de la taza y las redes debajo. Los datos
+  salen de src/site.ts, igual que en /contacto.
+*/
+import PasoCabecera from "./PasoCabecera.astro";
+import { SITE, POR_COMPLETAR, SOCIAL_LABELS, type SocialKey } from "../../site";
+
+const redes = (Object.keys(SITE.social) as SocialKey[]).map((k) => ({
+  nombre: SOCIAL_LABELS[k],
+  href: SITE.social[k],
+}));
+---
+
+<section class="paso probar" id="paso-4" aria-labelledby="t-paso-4">
+  <div class="paso__ancho">
+    <PasoCabecera numero={4} nombre="Probar" nota="ya está listo" />
+
+    <div class="platillo">
+      <div class="taza">
+        <span class="taza__cafe" aria-hidden="true"></span>
+        <div class="taza__texto">
+          <h2 id="t-paso-4">¿Nos tomamos un café?</h2>
+          <p>Ideas, dudas o temas que quieras ver: escríbeme.</p>
+          {SITE.email ? (
+            <a class="boton" href={`mailto:${SITE.email}`}>
+              <span class="tacita" aria-hidden="true" />
+              Escríbeme
+            </a>
+          ) : (
+            <p>{POR_COMPLETAR}: correo de contacto.</p>
+          )}
+        </div>
+      </div>
+    </div>
+
+    <ul class="redes" role="list" aria-label="Canales">
+      {redes.map((r) => (
+        <li>
+          {r.href ? (
+            <a href={r.href} rel="me noopener">
+              {r.nombre}
+            </a>
+          ) : (
+            <span class="pendiente">
+              {r.nombre}: {POR_COMPLETAR}
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .probar {
+    text-align: center;
+  }
+  /* La cabecera del paso sigue alineada a la izquierda, como las demás. */
+  .probar :global(.paso-cab) {
+    text-align: start;
+  }
+
+  /* El platillo: un círculo con un aro marcado. */
+  .platillo {
+    display: grid;
+    place-items: center;
+    inline-size: min(38.75rem, 100%);
+    aspect-ratio: 1;
+    margin-inline: auto;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      var(--carbon-alto) 64%,
+      var(--carbon) 65% 67%,
+      var(--carbon-alto) 68%
+    );
+  }
+  /* La taza vista desde arriba: borde crema, asa a la derecha. */
+  .taza {
+    position: relative;
+    display: grid;
+    place-items: center;
+    /* 80 %: así el asa cabe dentro del margen en móvil. */
+    inline-size: 80%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--crema);
+    box-shadow: 0 1.5rem 3rem -1.25rem var(--carbon);
+  }
+  .taza::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: -15%;
+    z-index: -1;
+    inline-size: 18%;
+    block-size: 14%;
+    margin-block-start: -7%;
+    border-radius: 0 2.5rem 2.5rem 0;
+    background: var(--crema);
+  }
+  /* El café: oscuro en el centro y con espuma en el borde. */
+  .taza__cafe {
+    position: absolute;
+    inset: 7%;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      var(--carbon) 0 58%,
+      color-mix(in srgb, var(--naranja) 45%, var(--carbon)) 86%,
+      color-mix(in srgb, var(--naranja) 70%, var(--carbon)) 100%
+    );
+  }
+  .taza__texto {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: var(--espacio-3);
+    padding-inline: 12%;
+  }
+  .taza__texto h2 {
+    color: var(--crema);
+    font-size: clamp(1.5rem, 0.6rem + 3.6vw, 4.2rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .taza__texto p {
+    max-inline-size: 22rem;
+    color: var(--crema-alta);
+    font-size: clamp(0.85rem, 0.8rem + 0.3vw, 1rem);
+  }
+  @media (min-width: 37.5rem) {
+    .taza {
+      inline-size: 74%;
+    }
+    .taza__texto {
+      gap: var(--espacio-4);
+      padding-inline: 14%;
+    }
+  }
+
+  .redes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--espacio-3) var(--espacio-6);
+    margin-block-start: var(--espacio-12);
+    padding: 0;
+    list-style: none;
+    font-family: var(--fuente-titulos);
+    font-size: 1.05rem;
+    font-weight: 500;
+  }
+  .redes a {
+    display: inline-block;
+    padding-block: var(--espacio-2);
+    text-decoration-color: var(--naranja);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+
+  /* El café "se sirve" al llegar a la taza (solo mejora). El texto es
+     crema: aparece solo cuando el café ya lo cubre, para que nunca quede
+     crema sobre crema. Los dos siguen la misma línea de tiempo (--taza). */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      @keyframes servir {
+        from {
+          opacity: 0.4;
+          scale: 0.15;
+        }
+      }
+      @keyframes aparecer {
+        from {
+          opacity: 0;
+        }
+      }
+      .taza {
+        view-timeline: --taza block;
+      }
+      /* Longhands: ver la nota en Moler.astro. */
+      .taza__cafe {
+        animation-name: servir;
+        animation-duration: auto;
+        animation-timing-function: ease-out;
+        animation-fill-mode: both;
+        animation-timeline: --taza;
+        animation-range: entry 0% entry 60%;
+      }
+      .taza__texto {
+        animation-name: aparecer;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --taza;
+        animation-range: entry 55% entry 75%;
+      }
+    }
+  }
+</style>

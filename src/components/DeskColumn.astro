@@ -6,9 +6,10 @@
 */
 import { getEntry } from "astro:content";
 import EstudioIlustracion, { type Foco } from "./EstudioIlustracion.astro";
+import PausaEstudio from "./PausaEstudio.astro";
 import { getSections } from "../lib/sections";
 import { datosDeEscena } from "../lib/escena";
-import { SITE, POR_COMPLETAR, type SocialKey } from "../site";
+import { SITE, POR_COMPLETAR, SOCIAL_LABELS, type SocialKey } from "../site";
 
 interface Props {
   /** En el inicio el nombre es el <h1> y se muestra la frase. */
@@ -31,12 +32,6 @@ const path = Astro.url.pathname
 const isCurrent = (href: string) =>
   path === href || path.startsWith(`${href}/`);
 
-const SOCIAL_LABELS: Record<SocialKey, string> = {
-  youtube: "YouTube",
-  tiktok: "TikTok",
-  instagram: "Instagram",
-  github: "GitHub",
-};
 const canales = (Object.keys(SITE.social) as SocialKey[])
   .filter((k) => SITE.social[k])
   .map((k) => ({ label: SOCIAL_LABELS[k], href: SITE.social[k]! }));
@@ -58,6 +53,11 @@ const canales = (Object.keys(SITE.social) as SocialKey[])
       />
     </span>
   </a>
+  {/* Fuera del enlace (un botón no puede ir dentro de un <a>), encima de
+      la esquina del estudio. */}
+  <div class="columna__pausa">
+    <PausaEstudio />
+  </div>
 
   <div class="identidad">
     {/* Mismo aspecto en todas las páginas: solo cambia la etiqueta (en el
@@ -139,6 +139,18 @@ const canales = (Object.keys(SITE.social) as SocialKey[])
     grid-template-columns: minmax(0, 1fr);
     gap: var(--espacio-4);
     block-size: 100%;
+  }
+
+  /* El botón de pausa comparte celda con el estudio, abajo a la derecha. */
+  .estudio-enlace,
+  .columna__pausa {
+    grid-area: 1 / 1;
+  }
+  .columna__pausa {
+    z-index: 1;
+    align-self: end;
+    justify-self: end;
+    margin: var(--espacio-2);
   }
 
   .estudio-enlace {
@@ -292,6 +304,12 @@ const canales = (Object.keys(SITE.social) as SocialKey[])
     .ahora,
     .menu {
       grid-column: 1 / -1;
+    }
+    /* El estudio es pequeño: el botón va en su propia fila. */
+    .columna__pausa {
+      grid-area: auto / 1 / auto / -1;
+      justify-self: start;
+      margin: 0;
     }
     .nombre {
       font-size: var(--titulo-2);

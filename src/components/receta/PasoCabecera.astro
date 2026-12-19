@@ -9,8 +9,9 @@ interface Props {
   /** Nombre del paso: Moler, Filtrar, Servir, Probar. */
   nombre: string;
   /** id del <h2>, para el aria-labelledby de la sección. */
-  idTitulo: string;
-  titulo: string;
+  idTitulo?: string;
+  /** Sin título, la nota va sola (el paso 4 lleva su título en la taza). */
+  titulo?: string;
   /** Nota manuscrita después del título, p. ej. "(el tema)". */
   nota: string;
 }
@@ -25,9 +26,13 @@ const { numero, nombre, idTitulo, titulo, nota } = Astro.props;
   <p class="paso-cab__etiqueta">
     Paso {numero} de 4 · {nombre}
   </p>
-  <h2 id={idTitulo}>
-    {titulo} <span class="paso-cab__nota">{nota}</span>
-  </h2>
+  {titulo ? (
+    <h2 id={idTitulo}>
+      {titulo} <span class="paso-cab__nota">{nota}</span>
+    </h2>
+  ) : (
+    <p class="paso-cab__nota paso-cab__nota--sola">{nota}</p>
+  )}
 </header>
 
 <style>
@@ -85,6 +90,11 @@ const { numero, nombre, idTitulo, titulo, nota } = Astro.props;
     font-size: 0.75em;
     font-weight: 600;
     letter-spacing: 0;
+  }
+  .paso-cab__nota--sola {
+    align-self: start;
+    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem);
+    line-height: 1;
   }
   :global(.pizarra) .paso-cab__nota {
     color: var(--texto-suave);
