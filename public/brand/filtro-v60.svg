@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80" width="120" height="80">
+  <title>Filtro V60 de Commit&amp;Cafe</title>
+  <defs><clipPath id="cono"><path d="M16 12 H104 L70 60 H50 Z"/></clipPath></defs>
+  <g clip-path="url(#cono)"><rect x="0" y="30" width="120" height="60" fill="#E8913F"/></g>
+  <g stroke="#B8AE9E" stroke-width="2" stroke-linecap="round">
+    <path d="M42 16 L55 54"/><path d="M60 16 V56"/><path d="M78 16 L65 54"/>
+  </g>
+  <path d="M16 12 H104 L70 60 H50 Z" fill="none" stroke="#F5E8D5" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="8" y="6" width="104" height="7" rx="3.5" fill="#F5E8D5"/>
+  <rect x="40" y="62" width="40" height="7" rx="3.5" fill="#E8913F"/>
+</svg>
