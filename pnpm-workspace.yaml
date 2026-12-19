@@ -10,6 +10,10 @@ overrides:
   # resuelve este paquete a la 2.0.0-beta.2, incompatible con
   # @emnapi/core 1.x. Se fija la estable. Revisar al actualizar @astrojs/check.
   "@emnapi/runtime": "1.11.3"
+  # vite < 8.3.7 tiene un fallo crítico (GHSA-p4f5-76q4-ffq7) y pnpm audit
+  # para la CI. astro 7.4.7 acepta ^8.3.5, así que se fija la 8.3.8.
+  # Quitar cuando se actualice astro (sus versiones nuevas ya traen vite 8.4).
+  "vite": "8.3.8"
 
 allowBuilds:
   sharp: true
