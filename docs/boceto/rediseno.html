@@ -1,0 +1,1933 @@
+<!doctype html>
+<!--
+  Boceto del rediseño de Commit&Cafe (diciembre 2026).
+  Idea: la energía de Punto Cero (tipografía gigante, contraste, cinta de
+  temas, revelados al hacer scroll) con la marca de Commit (carbón, crema,
+  naranja; Outfit + Figtree + JetBrains Mono) y una metáfora propia:
+  la web es un `git log` y el HEAD avanza mientras bajas.
+
+  No es el sitio real: no hay estilos en línea (style="…") para que pasar
+  esto a Astro con la CSP sea directo. Todo el movimiento está dentro de
+  @media (prefers-reduced-motion: no-preference): sin eso, la página es
+  estática y se ve completa.
+
+  Contenido: los textos marcados [EJEMPLO] o [POR COMPLETAR] no son reales.
+  Ver: npx serve o python -m http.server desde la raíz del repo y abrir
+  /docs/boceto/rediseno.html (la escena 3D es estudio-3d.html?embed).
+-->
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Commit&amp;Cafe — boceto del rediseño</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Figtree:wght@400;500;700&family=JetBrains+Mono:wght@400;700&family=Caveat:wght@700&display=swap"
+    />
+    <style>
+      /* ---------- tokens (los mismos de src/styles/tokens.css) ---------- */
+      :root {
+        --carbon: #1b1d1c;
+        --carbon-alto: #262928;
+        --crema: #f5e8d5;
+        --crema-apagada: #b8ae9e;
+        --crema-alta: #eadbc4;
+        --tinta-apagada: #5c5650;
+        --naranja: #e8913f;
+
+        --fondo: var(--carbon);
+        --superficie: var(--carbon-alto);
+        --texto: var(--crema);
+        --texto-suave: var(--crema-apagada);
+        --vivo: var(--naranja);
+        --linea: color-mix(in srgb, var(--texto) 18%, transparent);
+
+        --f-titulo: "Outfit", system-ui, sans-serif;
+        --f-texto: "Figtree", system-ui, sans-serif;
+        --f-codigo: "JetBrains Mono", ui-monospace, monospace;
+        --f-mano: "Caveat", cursive;
+
+        --rebote: cubic-bezier(0.34, 1.56, 0.64, 1);
+        --suave: cubic-bezier(0.22, 1, 0.36, 1);
+        --pad: clamp(16px, 4vw, 56px);
+        --nav-alto: 64px;
+      }
+
+      /* Sección crema: mismos roles, invertidos (como la Pizarra de la spec) */
+      .crema {
+        --fondo: var(--crema);
+        --superficie: var(--crema-alta);
+        --texto: var(--carbon);
+        --texto-suave: var(--tinta-apagada);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        overflow-x: clip;
+        scroll-padding-top: calc(var(--nav-alto) + 16px);
+        @media (prefers-reduced-motion: no-preference) {
+          scroll-behavior: smooth;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--carbon);
+        color: var(--crema);
+        font: 400 1.0625rem/1.6 var(--f-texto);
+        overflow-x: clip;
+      }
+      img,
+      svg,
+      iframe {
+        display: block;
+        max-width: 100%;
+      }
+      a {
+        color: inherit;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 0;
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 3px solid var(--naranja);
+        outline-offset: 3px;
+      }
+      ::selection {
+        background: var(--naranja);
+        color: var(--carbon);
+      }
+      .mono {
+        font: 400 0.75rem/1.4 var(--f-codigo);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .mano {
+        font-family: var(--f-mano);
+      }
+      .wrap {
+        max-width: 1440px;
+        margin-inline: auto;
+        padding-inline: var(--pad);
+      }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .saltar {
+        position: fixed;
+        left: 16px;
+        top: -100px;
+        z-index: 200;
+        background: var(--naranja);
+        color: var(--carbon);
+        padding: 10px 16px;
+        border-radius: 999px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .saltar:focus {
+        top: 12px;
+      }
+
+      /* grano: textura muy sutil sobre todo (decorativa) */
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 150;
+        opacity: 0.06;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      }
+
+      /* la taza del logo como máscara: se pinta con currentColor */
+      .marca {
+        display: inline-block;
+        background: currentColor;
+        mask: url("../../public/brand/monocromo.svg") center / contain no-repeat;
+      }
+
+      /* ---------- navegación: barra de terminal ---------- */
+      .nav {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 100;
+        height: var(--nav-alto);
+        display: flex;
+        background: var(--carbon);
+        border-bottom: 1px solid var(--linea);
+      }
+      .nav__marca {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 24px 0 var(--pad);
+        border-right: 1px solid var(--linea);
+        text-decoration: none;
+        font: 800 1.05rem var(--f-titulo);
+      }
+      .nav__marca .marca {
+        width: 34px;
+        height: 34px;
+        color: var(--crema);
+        transition:
+          color 0.3s,
+          scale 0.5s var(--rebote);
+      }
+      .nav__marca:hover .marca {
+        color: var(--naranja);
+        scale: 1.12;
+      }
+      .nav__marca b {
+        color: var(--naranja);
+      }
+      .nav__zona {
+        position: relative;
+        display: flex;
+        flex: 1;
+      }
+      .nav__links {
+        display: flex;
+        flex: 1;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .nav__links li {
+        flex: 1;
+        display: flex;
+      }
+      .nav__links a {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border-right: 1px solid var(--linea);
+        text-decoration: none;
+        font: 600 0.95rem var(--f-titulo);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--crema-apagada);
+        transition: color 0.3s;
+      }
+      .nav__links a .mono {
+        color: var(--naranja);
+        transition: color 0.3s;
+      }
+      .nav__links a::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: var(--naranja);
+        translate: 0 101%;
+        transition: translate 0.45s var(--suave);
+      }
+      .nav__links a:hover,
+      .nav__links a:focus-visible {
+        color: var(--carbon);
+      }
+      .nav__links a:hover .mono,
+      .nav__links a:focus-visible .mono {
+        color: var(--carbon);
+      }
+      .nav__links a:hover::before,
+      .nav__links a:focus-visible::before {
+        translate: 0 0;
+      }
+      .nav__links a[aria-current="true"] {
+        color: var(--crema);
+      }
+      /* "HEAD": el punto que dice en qué sección estás */
+      .nav__head {
+        position: absolute;
+        bottom: -7px;
+        left: 0;
+        width: 14px;
+        height: 14px;
+        margin-left: -7px;
+        border-radius: 50%;
+        background: var(--naranja);
+        border: 3px solid var(--carbon);
+        opacity: 0;
+        z-index: 2;
+        transition: opacity 0.3s;
+        @media (prefers-reduced-motion: no-preference) {
+          transition:
+            left 0.6s var(--rebote),
+            opacity 0.3s;
+        }
+      }
+      /* taza que se llena según cuánto bajaste */
+      .nav__taza {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 var(--pad) 0 20px;
+        min-width: 200px;
+      }
+      .taza {
+        position: relative;
+        width: 26px;
+        height: 30px;
+        border: 2px solid var(--crema);
+        border-top: 0;
+        border-radius: 0 0 8px 8px;
+        overflow: hidden;
+      }
+      .taza__cafe {
+        position: absolute;
+        inset: 0;
+        background: var(--naranja);
+        transform-origin: bottom;
+        scale: 1 var(--p, 0);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        @supports (animation-timeline: scroll()) {
+          @keyframes llenar {
+            from {
+              scale: 1 0;
+            }
+            to {
+              scale: 1 1;
+            }
+          }
+          .taza__cafe {
+            animation: llenar auto linear both;
+            animation-timeline: scroll(root);
+          }
+        }
+      }
+      .nav__taza b {
+        display: block;
+        font: 800 1rem var(--f-titulo);
+      }
+      .nav__taza .mono {
+        color: var(--crema-apagada);
+      }
+      .nav__menu {
+        display: none;
+        align-items: center;
+        gap: 10px;
+        margin-left: auto;
+        padding: 0 var(--pad);
+        min-height: var(--nav-alto);
+        font: 800 1rem var(--f-titulo);
+        text-transform: uppercase;
+      }
+      .nav__menu i {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--naranja);
+      }
+      .menu-movil {
+        position: fixed;
+        inset: 0;
+        z-index: 99;
+        background: var(--carbon);
+        padding: calc(var(--nav-alto) + 32px) var(--pad) 40px;
+        display: flex;
+        flex-direction: column;
+        visibility: hidden;
+        clip-path: circle(0 at calc(100% - 40px) 32px);
+        transition:
+          clip-path 0.7s var(--suave),
+          visibility 0s 0.7s;
+      }
+      .menu-movil.abierto {
+        visibility: visible;
+        clip-path: circle(150% at calc(100% - 40px) 32px);
+        transition: clip-path 0.7s var(--suave);
+      }
+      .menu-movil a {
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--linea);
+        text-decoration: none;
+        font: 900 clamp(2rem, 9vw, 3rem) / 1.1 var(--f-titulo);
+        text-transform: uppercase;
+      }
+      .menu-movil a .mono {
+        color: var(--naranja);
+      }
+      @media (max-width: 1000px) {
+        .nav__zona,
+        .nav__taza {
+          display: none;
+        }
+        .nav__menu {
+          display: flex;
+        }
+      }
+
+      /* ---------- botones píldora ---------- */
+      .btn {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        gap: 16px;
+        min-height: 54px;
+        padding: 6px 6px 6px 24px;
+        border: 2px solid var(--texto);
+        border-radius: 999px;
+        text-decoration: none;
+        font: 700 0.95rem var(--f-titulo);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--texto);
+        transition:
+          color 0.4s var(--suave),
+          border-color 0.4s;
+      }
+      .btn::before {
+        /* el punto naranja que se expande */
+        content: "";
+        position: absolute;
+        right: 6px;
+        top: 50%;
+        width: 40px;
+        height: 40px;
+        margin-top: -20px;
+        border-radius: 50%;
+        background: var(--naranja);
+        z-index: -1;
+        transition: scale 0.6s var(--suave);
+      }
+      .btn .flecha {
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-items: center;
+        font-size: 1.2rem;
+        color: var(--carbon);
+        transition: rotate 0.45s var(--rebote);
+      }
+      .btn:hover,
+      .btn:focus-visible {
+        color: var(--carbon);
+        border-color: var(--naranja);
+      }
+      .btn:hover::before,
+      .btn:focus-visible::before {
+        scale: 14;
+      }
+      .btn:hover .flecha {
+        rotate: -45deg;
+      }
+      .btn--lleno {
+        background: var(--naranja);
+        border-color: var(--naranja);
+        color: var(--carbon);
+      }
+      .btn--lleno::before {
+        background: var(--crema);
+      }
+
+      /* ---------- héroe: el estudio 3D a pantalla completa ---------- */
+      .heroe {
+        position: relative;
+        min-height: 100svh;
+        padding: calc(var(--nav-alto) + 40px) 0 56px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        overflow: hidden;
+      }
+      .heroe__escena {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+      /* velo para que el texto se lea sobre la escena */
+      .heroe::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        background:
+          linear-gradient(to top, var(--carbon) 8%, transparent 60%),
+          linear-gradient(to right, var(--carbon) 0%, transparent 55%);
+        opacity: 0.92;
+      }
+      .heroe .wrap {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        pointer-events: none; /* el ratón llega a la escena… */
+      }
+      .heroe a,
+      .heroe button {
+        pointer-events: auto; /* …salvo en los enlaces */
+      }
+      .heroe__meta {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px 24px;
+        color: var(--crema-apagada);
+        margin-bottom: 28px;
+      }
+      .heroe__meta em {
+        color: var(--naranja);
+        font-style: normal;
+      }
+      .chip {
+        display: inline-block;
+        background: var(--naranja);
+        color: var(--carbon);
+        padding: 4px 12px;
+        font: 700 0.85rem var(--f-codigo);
+      }
+      .heroe h1 {
+        margin: 14px 0 0;
+        font: 900 clamp(3.4rem, 17vw, 13rem) / 0.82 var(--f-titulo);
+        letter-spacing: -0.03em;
+        text-transform: uppercase;
+      }
+      .heroe h1 .linea {
+        display: block;
+      }
+      .heroe h1 .amp {
+        color: var(--naranja);
+      }
+      .heroe__fila {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 24px 40px;
+        flex-wrap: wrap;
+        margin-top: 36px;
+      }
+      .heroe__lead {
+        max-width: 34rem;
+        margin: 0;
+        font-size: clamp(1.05rem, 1rem + 0.4vw, 1.3rem);
+        color: var(--crema-apagada);
+      }
+      .heroe__lead strong {
+        color: var(--crema);
+        font-weight: 700;
+      }
+      .heroe__ctas {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .sticker {
+        position: absolute;
+        right: 7%;
+        top: calc(var(--nav-alto) + 14%);
+        z-index: 3;
+        padding: 10px 14px;
+        border: 2px solid var(--carbon);
+        border-radius: 6px;
+        background: var(--crema);
+        color: var(--carbon);
+        font: 900 0.9rem/1.1 var(--f-titulo);
+        text-transform: uppercase;
+        rotate: 8deg;
+        transition:
+          rotate 0.4s var(--rebote),
+          scale 0.4s var(--rebote);
+      }
+      .sticker:hover {
+        rotate: -4deg;
+        scale: 1.08;
+      }
+      .sticker .mano {
+        display: block;
+        font-size: 1.3rem;
+        text-transform: none;
+        color: var(--naranja);
+      }
+      @media (max-width: 700px) {
+        .sticker {
+          display: none;
+        }
+      }
+      /* entrada del título al cargar */
+      @media (prefers-reduced-motion: no-preference) {
+        @keyframes subir {
+          from {
+            translate: 0 60%;
+            clip-path: inset(0 0 100% 0);
+          }
+          to {
+            translate: 0 0;
+            clip-path: inset(-20% -5% -20% -5%);
+          }
+        }
+        .heroe h1 .linea {
+          animation: subir 1s var(--suave) both;
+        }
+        .heroe h1 .linea + .linea {
+          animation-delay: 0.12s;
+        }
+      }
+
+      /* ---------- cinta de temas ---------- */
+      .cinta {
+        position: relative;
+        z-index: 2;
+        overflow: hidden;
+        background: var(--naranja);
+        color: var(--carbon);
+        border-block: 3px solid var(--carbon);
+      }
+      .cinta--inv {
+        background: var(--carbon);
+        color: var(--naranja);
+        border-color: var(--naranja);
+        rotate: -1.2deg;
+        margin-top: -6px;
+      }
+      .cinta__pista {
+        display: flex;
+        width: max-content;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .cinta__pista li {
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        padding: 12px 13px;
+        white-space: nowrap;
+        font: 900 clamp(1.4rem, 3vw, 2.6rem) var(--f-titulo);
+        text-transform: uppercase;
+      }
+      .cinta__pista .marca {
+        width: 1.1em;
+        height: 1.1em;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        @keyframes correr {
+          to {
+            translate: -50% 0;
+          }
+        }
+        .cinta__pista {
+          animation: correr 30s linear infinite;
+        }
+        .cinta--inv .cinta__pista {
+          animation-direction: reverse;
+          animation-duration: 36s;
+        }
+        .cintas.pausadas .cinta__pista {
+          animation-play-state: paused;
+        }
+      }
+      .cintas {
+        position: relative;
+      }
+      .cintas__pausa {
+        position: absolute;
+        right: var(--pad);
+        bottom: -44px;
+        z-index: 3;
+        min-height: 36px;
+        padding: 6px 14px;
+        border: 1px solid var(--linea);
+        border-radius: 999px;
+        background: var(--carbon);
+        color: var(--crema-apagada);
+      }
+      .cintas__pausa:hover {
+        color: var(--crema);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .cintas__pausa {
+          display: none; /* sin movimiento no hay nada que pausar */
+        }
+      }
+
+      /* ---------- borde de café que gotea entre secciones ---------- */
+      .goteo {
+        display: block;
+        width: 100%;
+        height: 56px;
+        margin-bottom: -1px;
+      }
+      .goteo--a-crema {
+        background: var(--carbon);
+        color: var(--crema);
+      }
+      .goteo--a-carbon {
+        background: var(--crema);
+        color: var(--carbon);
+      }
+      .goteo path {
+        fill: currentColor;
+      }
+
+      /* ---------- secciones ---------- */
+      .sec {
+        position: relative;
+        padding: clamp(72px, 10vw, 140px) 0;
+        background: var(--fondo);
+        color: var(--texto);
+      }
+      .sec__cab {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 10px 28px;
+        align-items: end;
+        margin-bottom: clamp(40px, 6vw, 72px);
+      }
+      .sec__num {
+        font: 900 clamp(4rem, 9vw, 8rem) / 0.8 var(--f-titulo);
+        color: transparent;
+        -webkit-text-stroke: 2px var(--texto);
+      }
+      .sec__titulo {
+        margin: 0;
+        font: 900 clamp(2.4rem, 6.4vw, 6rem) / 0.92 var(--f-titulo);
+        letter-spacing: -0.02em;
+        text-transform: uppercase;
+      }
+      .sec__titulo em {
+        font-style: normal;
+        color: var(--naranja);
+      }
+      .crema .sec__titulo em {
+        /* el naranja sobre crema no tiene contraste: se subraya en su lugar */
+        color: var(--carbon);
+        text-decoration: underline 0.12em var(--naranja);
+        text-underline-offset: 0.08em;
+      }
+      .sec__sub {
+        grid-column: 2;
+        max-width: 38rem;
+        margin: 0;
+        color: var(--texto-suave);
+      }
+      @media (max-width: 800px) {
+        .sec__cab {
+          grid-template-columns: 1fr;
+        }
+        .sec__sub {
+          grid-column: 1;
+        }
+      }
+
+      /* aparición al hacer scroll: solo mejora; sin soporte se ve todo */
+      @media (prefers-reduced-motion: no-preference) {
+        @supports ((animation-timeline: view()) and (animation-range: entry)) {
+          @keyframes aparecer {
+            from {
+              opacity: 0;
+              translate: 0 48px;
+            }
+          }
+          .rv {
+            animation: aparecer auto var(--suave) backwards;
+            animation-timeline: view();
+            animation-range: entry 0% entry 70%;
+          }
+        }
+      }
+
+      /* ---------- 01 temas ---------- */
+      .temas {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+        gap: clamp(20px, 3vw, 36px);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .tema {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-height: 360px;
+        padding: 28px;
+        border: 3px solid var(--carbon);
+        background: var(--crema);
+        text-decoration: none;
+        box-shadow:
+          10px 10px 0 -2px var(--crema),
+          10px 10px 0 0 var(--naranja);
+        rotate: var(--giro, 0deg);
+        transition:
+          rotate 0.5s var(--rebote),
+          translate 0.5s var(--rebote),
+          box-shadow 0.45s var(--rebote);
+      }
+      .tema:nth-child(1) {
+        --giro: -1.5deg;
+      }
+      .tema:nth-child(2) {
+        --giro: 1deg;
+      }
+      .tema:nth-child(3) {
+        --giro: -0.6deg;
+      }
+      .tema:hover,
+      .tema:focus-within {
+        rotate: 0deg;
+        translate: 0 -8px;
+        box-shadow:
+          -8px 14px 0 -2px var(--crema),
+          -8px 14px 0 0 var(--naranja);
+      }
+      .tema__icono {
+        width: 64px;
+        height: 64px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--carbon);
+        color: var(--naranja);
+        font: 700 1.4rem var(--f-codigo);
+        transition: rotate 0.5s var(--rebote);
+      }
+      .tema:hover .tema__icono {
+        rotate: -12deg;
+      }
+      .tema h3 {
+        margin: 0;
+        font: 900 clamp(1.8rem, 2.6vw, 2.4rem) / 0.95 var(--f-titulo);
+        text-transform: uppercase;
+      }
+      .tema h3 a {
+        text-decoration: none;
+      }
+      .tema h3 a::after {
+        /* toda la tarjeta es clicable */
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+      .tema p {
+        margin: 0;
+        color: var(--tinta-apagada);
+      }
+      .tema__pie {
+        margin-top: auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 2px dashed
+          color-mix(in srgb, var(--carbon) 30%, transparent);
+        padding-top: 14px;
+      }
+      .nota-mano {
+        position: absolute;
+        right: var(--pad);
+        top: clamp(24px, 3vw, 48px);
+        font-size: clamp(1.4rem, 2vw, 1.9rem);
+        color: var(--tinta-apagada);
+        rotate: -6deg;
+      }
+      @media (max-width: 800px) {
+        .nota-mano {
+          display: none;
+        }
+      }
+
+      /* ---------- 02 git log ---------- */
+      .log {
+        position: relative;
+      }
+      .log__linea {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 8px;
+        margin-left: -4px;
+        border-radius: 6px;
+        background: var(--carbon-alto);
+      }
+      .log__relleno {
+        position: absolute;
+        inset: 0;
+        border-radius: 6px;
+        background: var(--naranja);
+        transform-origin: top;
+        scale: 1 var(--p, 1);
+      }
+      .log__head {
+        position: absolute;
+        left: 50%;
+        top: calc(var(--p, 1) * 100%);
+        z-index: 4;
+        width: 28px;
+        height: 28px;
+        margin: -14px 0 0 -14px;
+        border-radius: 50%;
+        background: var(--naranja);
+        border: 4px solid var(--crema);
+        box-shadow: 0 0 0 8px
+          color-mix(in srgb, var(--naranja) 25%, transparent);
+      }
+      .log__head span {
+        position: absolute;
+        left: 36px;
+        top: 50%;
+        translate: 0 -50%;
+        white-space: nowrap;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: var(--crema);
+        color: var(--carbon);
+        font: 700 0.7rem var(--f-codigo);
+      }
+      .commits {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .commit {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr 120px 1fr;
+        align-items: center;
+        min-height: 340px;
+      }
+      .commit__nodo {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: center;
+        position: relative;
+        z-index: 3;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--carbon);
+        border: 6px solid var(--carbon-alto);
+        transition:
+          border-color 0.4s,
+          background 0.4s;
+      }
+      .commit.encendido .commit__nodo {
+        border-color: var(--naranja);
+        background: var(--crema);
+      }
+      .commit__tarjeta {
+        grid-row: 1;
+        width: min(380px, 100%);
+        padding: 22px;
+        border: 3px solid var(--crema);
+        background: var(--carbon-alto);
+        box-shadow: 10px 10px 0 var(--naranja);
+        transition:
+          rotate 0.5s var(--rebote),
+          translate 0.5s var(--rebote);
+      }
+      .commit:nth-child(odd) .commit__tarjeta {
+        grid-column: 1;
+        justify-self: end;
+        rotate: -2deg;
+      }
+      .commit:nth-child(even) .commit__tarjeta {
+        grid-column: 3;
+        justify-self: start;
+        rotate: 2deg;
+      }
+      .commit__tarjeta:hover,
+      .commit__tarjeta:focus-within {
+        rotate: 0deg;
+        translate: 0 -8px;
+      }
+      .commit__hash {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        color: var(--naranja);
+      }
+      .commit__hash time {
+        color: var(--crema-apagada);
+      }
+      .commit h3 {
+        margin: 10px 0 8px;
+        font: 800 1.45rem/1.1 var(--f-titulo);
+      }
+      .commit h3 a {
+        text-decoration: none;
+      }
+      .commit h3 a::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+      .commit__tarjeta {
+        position: relative;
+      }
+      .commit p {
+        margin: 0;
+        color: var(--crema-apagada);
+      }
+      .etiqueta {
+        display: inline-block;
+        margin-top: 14px;
+        padding: 3px 10px;
+        border: 1px solid var(--linea);
+        border-radius: 999px;
+        font: 400 0.72rem var(--f-codigo);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--crema);
+      }
+      /* letrero grande del tipo, al otro lado de la línea */
+      .commit__letrero {
+        grid-row: 1;
+        font: 900 clamp(1.8rem, 3.4vw, 3.2rem) / 0.95 var(--f-titulo);
+        text-transform: uppercase;
+        color: var(--carbon-alto);
+        -webkit-text-stroke: 1px var(--crema-apagada);
+        transition: color 0.5s;
+      }
+      .commit.encendido .commit__letrero {
+        color: var(--crema);
+        -webkit-text-stroke: 0;
+      }
+      .commit.actual .commit__letrero {
+        color: var(--naranja);
+      }
+      .commit:nth-child(odd) .commit__letrero {
+        grid-column: 3;
+        justify-self: start;
+        padding-left: 12px;
+      }
+      .commit:nth-child(even) .commit__letrero {
+        grid-column: 1;
+        justify-self: end;
+        text-align: right;
+        padding-right: 12px;
+      }
+      .log__fin {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        margin-top: 48px;
+        text-align: center;
+      }
+      .log__fin .mono {
+        color: var(--crema-apagada);
+      }
+      @media (max-width: 800px) {
+        .log__linea,
+        .log__head {
+          left: 22px;
+        }
+        .commit {
+          grid-template-columns: 44px 1fr;
+          min-height: 0;
+          padding-bottom: 40px;
+        }
+        .commit__nodo {
+          grid-column: 1;
+        }
+        .commit:nth-child(n) .commit__tarjeta {
+          grid-column: 2;
+          justify-self: stretch;
+          width: auto;
+          rotate: 0deg;
+          box-shadow: 6px 6px 0 var(--naranja);
+        }
+        .commit__letrero {
+          display: none;
+        }
+      }
+
+      /* ---------- 03 taller ---------- */
+      .proyectos {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+        gap: clamp(28px, 4vw, 48px);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .polaroid {
+        position: relative;
+        padding: 14px 14px 22px;
+        background: #fff8ee; /* papel: se pasará a token si se aprueba */
+        border: 1px solid color-mix(in srgb, var(--carbon) 15%, transparent);
+        box-shadow: 0 18px 30px -18px
+          color-mix(in srgb, var(--carbon) 60%, transparent);
+        rotate: var(--giro, -2deg);
+        transition:
+          rotate 0.5s var(--rebote),
+          translate 0.5s var(--rebote);
+      }
+      .polaroid:nth-child(2) {
+        --giro: 2.5deg;
+      }
+      .polaroid:nth-child(3) {
+        --giro: -1deg;
+      }
+      .polaroid:hover,
+      .polaroid:focus-within {
+        rotate: 0deg;
+        translate: 0 -10px;
+      }
+      .polaroid__pin {
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        width: 24px;
+        height: 24px;
+        margin-left: -12px;
+        border-radius: 50%;
+        background: var(--naranja);
+        border: 4px solid var(--crema);
+      }
+      .polaroid__foto {
+        aspect-ratio: 4 / 3;
+        display: grid;
+        place-items: center;
+        background: repeating-linear-gradient(
+          -45deg,
+          var(--crema-alta) 0 12px,
+          var(--crema) 12px 24px
+        );
+        color: var(--tinta-apagada);
+      }
+      .polaroid__foto .marca {
+        width: 72px;
+        height: 72px;
+        color: var(--tinta-apagada);
+      }
+      .polaroid h3 {
+        margin: 16px 0 4px;
+        font: 900 1.6rem/1 var(--f-titulo);
+        text-transform: uppercase;
+      }
+      .polaroid h3 a {
+        text-decoration: none;
+      }
+      .polaroid h3 a::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+      .polaroid p {
+        margin: 0;
+        color: var(--tinta-apagada);
+      }
+      .estado {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 12px;
+        font: 700 0.75rem var(--f-codigo);
+        text-transform: uppercase;
+      }
+      .estado i {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--tinta-apagada);
+      }
+      .estado--vivo i {
+        background: var(--naranja);
+        @media (prefers-reduced-motion: no-preference) {
+          animation: latir 1.6s ease-in-out infinite;
+        }
+      }
+      @keyframes latir {
+        50% {
+          scale: 1.6;
+          opacity: 0.6;
+        }
+      }
+      .polaroid--idea {
+        background: transparent;
+        border: 3px dashed color-mix(in srgb, var(--carbon) 35%, transparent);
+        box-shadow: none;
+        display: grid;
+        place-items: center;
+        min-height: 300px;
+        text-align: center;
+      }
+      .polaroid--idea p {
+        font-size: 1.7rem;
+        line-height: 1.1;
+      }
+
+      /* ---------- 04 último video ---------- */
+      .pantalla {
+        position: relative;
+        max-width: 1040px;
+        margin-inline: auto;
+        aspect-ratio: 16 / 9;
+        border: 3px solid var(--crema);
+        background: radial-gradient(
+          circle at 30% 30%,
+          var(--carbon-alto),
+          var(--carbon)
+        );
+        box-shadow: 14px 14px 0 var(--naranja);
+        display: grid;
+        place-items: center;
+        text-align: center;
+        transition:
+          translate 0.4s var(--rebote),
+          box-shadow 0.4s var(--rebote);
+      }
+      .pantalla:hover {
+        translate: -4px -4px;
+        box-shadow: 18px 18px 0 var(--naranja);
+      }
+      .pantalla__play {
+        width: clamp(72px, 9vw, 104px);
+        aspect-ratio: 1;
+        margin: 0 auto 16px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--naranja);
+        color: var(--carbon);
+        font-size: 2rem;
+        padding-left: 6px;
+        transition:
+          rotate 0.45s var(--rebote),
+          scale 0.45s var(--rebote);
+      }
+      .pantalla:hover .pantalla__play {
+        rotate: -8deg;
+        scale: 1.12;
+      }
+      .pantalla p {
+        margin: 0;
+        padding: 0 16px;
+        color: var(--crema-apagada);
+      }
+
+      /* ---------- pie: contacto ---------- */
+      .pie {
+        padding: clamp(80px, 12vw, 160px) 0 40px;
+        background: var(--naranja);
+        color: var(--carbon);
+      }
+      .pie h2 {
+        margin: 0;
+        font: 900 clamp(3.4rem, 14vw, 13rem) / 0.82 var(--f-titulo);
+        letter-spacing: -0.03em;
+        text-transform: uppercase;
+      }
+      .pie__fila {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 28px;
+        margin-top: 40px;
+      }
+      .pie .btn {
+        --texto: var(--carbon);
+      }
+      .pie .btn::before {
+        background: var(--carbon);
+      }
+      .pie .btn .flecha {
+        color: var(--naranja);
+      }
+      .pie .btn:hover,
+      .pie .btn:focus-visible {
+        color: var(--naranja);
+        border-color: var(--carbon);
+      }
+      .redes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 24px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font: 800 1.1rem var(--f-titulo);
+        text-transform: uppercase;
+      }
+      .redes a {
+        text-decoration-thickness: 3px;
+        text-underline-offset: 6px;
+      }
+      .pie__legal {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 72px;
+        padding-top: 20px;
+        border-top: 2px solid var(--carbon);
+      }
+
+      /* ---------- cursor acompañante (no reemplaza al del sistema) ---------- */
+      .cursor {
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 160;
+        width: 12px;
+        height: 12px;
+        margin: -6px 0 0 -6px;
+        border-radius: 50%;
+        background: var(--naranja);
+        pointer-events: none;
+        opacity: 0;
+        transition:
+          width 0.3s var(--suave),
+          height 0.3s var(--suave),
+          margin 0.3s var(--suave),
+          opacity 0.3s;
+      }
+      .cursor.activo {
+        opacity: 0.9;
+      }
+      .cursor.grande {
+        width: 52px;
+        height: 52px;
+        margin: -26px 0 0 -26px;
+        opacity: 0.35;
+      }
+      @media (hover: none), (prefers-reduced-motion: reduce) {
+        .cursor {
+          display: none;
+        }
+      }
+
+      .aviso-boceto {
+        position: fixed;
+        left: 16px;
+        bottom: 16px;
+        z-index: 120;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: var(--crema);
+        color: var(--carbon);
+      }
+    </style>
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <div class="cursor" aria-hidden="true"></div>
+
+    <header class="nav">
+      <a class="nav__marca" href="#inicio" aria-label="Commit&amp;Cafe, inicio">
+        <span class="marca" aria-hidden="true"></span>
+        <span>Commit<b>&amp;</b>Cafe</span>
+      </a>
+      <nav class="nav__zona" aria-label="Secciones">
+        <ul class="nav__links">
+          <li>
+            <a href="#temas"><span class="mono">01</span>Temas</a>
+          </li>
+          <li>
+            <a href="#log"><span class="mono">02</span>Log</a>
+          </li>
+          <li>
+            <a href="#taller"><span class="mono">03</span>Taller</a>
+          </li>
+          <li>
+            <a href="#video"><span class="mono">04</span>Video</a>
+          </li>
+          <li>
+            <a href="#contacto"><span class="mono">05</span>Contacto</a>
+          </li>
+        </ul>
+        <span class="nav__head" aria-hidden="true"></span>
+      </nav>
+      <div class="nav__taza" aria-hidden="true">
+        <span class="taza"><span class="taza__cafe"></span></span>
+        <span>
+          <span class="mono">HEAD → main</span>
+          <b><span class="js-pct">0</span>% de café</b>
+        </span>
+      </div>
+      <button
+        class="nav__menu"
+        type="button"
+        aria-expanded="false"
+        aria-controls="menu-movil"
+      >
+        <i aria-hidden="true"></i><span>Menú</span>
+      </button>
+    </header>
+
+    <nav class="menu-movil" id="menu-movil" aria-label="Secciones" inert>
+      <a href="#temas"><span class="mono">01</span>Temas</a>
+      <a href="#log"><span class="mono">02</span>Log</a>
+      <a href="#taller"><span class="mono">03</span>Taller</a>
+      <a href="#video"><span class="mono">04</span>Video</a>
+      <a href="#contacto"><span class="mono">05</span>Contacto</a>
+    </nav>
+
+    <main id="contenido">
+      <!-- HÉROE: el estudio 3D ocupa toda la pantalla -->
+      <section class="heroe" id="inicio" aria-labelledby="titulo">
+        <iframe
+          class="heroe__escena"
+          src="estudio-3d.html?embed"
+          title="Estudio 3D de Commit&amp;Cafe (decorativo)"
+          aria-hidden="true"
+          tabindex="-1"
+          loading="eager"
+        ></iframe>
+        <div class="wrap">
+          <div class="heroe__meta mono">
+            <span><em>●</em> commit 0 · HEAD → main</span>
+            <span>Canal en español · desde 2026</span>
+          </div>
+          <span class="chip">$ git init</span>
+          <h1 id="titulo">
+            <span class="linea">Commit</span>
+            <span class="linea"><span class="amp">&amp;</span>Cafe</span>
+          </h1>
+          <div class="heroe__fila">
+            <p class="heroe__lead">
+              <strong
+                >Programación, ciencia y tecnología, historia y cultura.</strong
+              >
+              Contado con café y sin tecnicismos: lo que se construye, lo que se
+              rompe y lo que se aprende en el camino.
+            </p>
+            <div class="heroe__ctas">
+              <a class="btn btn--lleno iman" href="#log"
+                >Ver el log <span class="flecha" aria-hidden="true">→</span></a
+              >
+              <a class="btn iman" href="#temas"
+                >Elegir un tema
+                <span class="flecha" aria-hidden="true">→</span></a
+              >
+            </div>
+          </div>
+        </div>
+        <p class="sticker" aria-hidden="true">
+          Recién hecho <span class="mano">sin azúcar</span>
+        </p>
+      </section>
+
+      <!-- CINTAS de temas (decorativas, con pausa) -->
+      <div class="cintas">
+        <div class="cinta" aria-hidden="true">
+          <ul class="cinta__pista">
+            <li>Programación <span class="marca"></span></li>
+            <li>Ciencia y tecnología <span class="marca"></span></li>
+            <li>Historia y cultura <span class="marca"></span></li>
+            <li>Lo que se rompe <span class="marca"></span></li>
+            <li>Programación <span class="marca"></span></li>
+            <li>Ciencia y tecnología <span class="marca"></span></li>
+            <li>Historia y cultura <span class="marca"></span></li>
+            <li>Lo que se rompe <span class="marca"></span></li>
+          </ul>
+        </div>
+        <div class="cinta cinta--inv" aria-hidden="true">
+          <ul class="cinta__pista">
+            <li>git commit -m "café" <span class="marca"></span></li>
+            <li>curiosidad <span class="marca"></span></li>
+            <li>sin tecnicismos <span class="marca"></span></li>
+            <li>build in public <span class="marca"></span></li>
+            <li>git commit -m "café" <span class="marca"></span></li>
+            <li>curiosidad <span class="marca"></span></li>
+            <li>sin tecnicismos <span class="marca"></span></li>
+            <li>build in public <span class="marca"></span></li>
+          </ul>
+        </div>
+        <button class="cintas__pausa mono" type="button">Pausar cintas</button>
+      </div>
+
+      <svg
+        class="goteo goteo--a-crema"
+        viewBox="0 0 1440 56"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M0 56V18c60 0 70 14 120 14s40-20 110-20 70 30 120 30 60-26 130-26 50 16 110 16 80-22 150-22 40 28 110 28 70-24 140-24 50 18 120 18 60-20 130-20 80 24 140 24 40-16 60-16v56z"
+        />
+      </svg>
+
+      <!-- 01 TEMAS -->
+      <section class="sec crema" id="temas" aria-labelledby="t-temas">
+        <div class="wrap">
+          <p class="nota-mano mano" aria-hidden="true">
+            ← elige uno, o los tres
+          </p>
+          <div class="sec__cab rv">
+            <span class="sec__num" aria-hidden="true">01</span>
+            <h2 class="sec__titulo" id="t-temas">
+              Tres temas, <em>una taza</em>
+            </h2>
+            <p class="sec__sub">
+              No solo código: también ciencia, tecnología, historia y cultura.
+              Cada entrada lleva su tema y puedes filtrar por él.
+            </p>
+          </div>
+          <ul class="temas">
+            <li class="tema rv">
+              <span class="tema__icono" aria-hidden="true">&lt;/&gt;</span>
+              <h3><a href="#log">Programación</a></h3>
+              <p>
+                Proyectos de verdad, lo que se rompe y cómo se arregla.
+                Explicado para que se entienda sin ser experto.
+              </p>
+              <div class="tema__pie mono">
+                <span>/temas/programacion</span
+                ><span aria-hidden="true">↗</span>
+              </div>
+            </li>
+            <li class="tema rv">
+              <span class="tema__icono" aria-hidden="true">⚛</span>
+              <h3><a href="#log">Ciencia y tecnología</a></h3>
+              <p>
+                Cómo funcionan las cosas que usamos todos los días, de los chips
+                a los satélites.
+              </p>
+              <div class="tema__pie mono">
+                <span>/temas/ciencia-y-tecnologia</span
+                ><span aria-hidden="true">↗</span>
+              </div>
+            </li>
+            <li class="tema rv">
+              <span class="tema__icono" aria-hidden="true">⌛</span>
+              <h3><a href="#log">Historia y cultura</a></h3>
+              <p>
+                Historias, ideas y datos curiosos que explican por qué el mundo
+                es como es.
+              </p>
+              <div class="tema__pie mono">
+                <span>/temas/historia-y-cultura</span
+                ><span aria-hidden="true">↗</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <svg
+        class="goteo goteo--a-carbon"
+        viewBox="0 0 1440 56"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M0 56V22c80 0 60-16 140-16s60 26 120 26 70-22 140-22 50 30 120 30 80-26 150-26 40 18 100 18 70-28 150-28 60 22 120 22 50-14 120-14 70 26 140 26 60-18 140-18v56z"
+        />
+      </svg>
+
+      <!-- 02 GIT LOG -->
+      <section class="sec" id="log" aria-labelledby="t-log">
+        <div class="wrap">
+          <div class="sec__cab rv">
+            <span class="sec__num" aria-hidden="true">02</span>
+            <h2 class="sec__titulo" id="t-log">El <em>git log</em></h2>
+            <p class="sec__sub">
+              Cada video, nota o proyecto es un commit. Baja y el HEAD avanza
+              encendiendo cada entrada.
+            </p>
+          </div>
+
+          <div class="log">
+            <div class="log__linea" aria-hidden="true">
+              <span class="log__relleno"></span>
+            </div>
+            <span class="log__head" aria-hidden="true"><span>HEAD</span></span>
+            <ol class="commits" reversed>
+              <li class="commit">
+                <span class="commit__nodo" aria-hidden="true"></span>
+                <article class="commit__tarjeta">
+                  <p class="commit__hash mono">
+                    <span>a3f9c1e</span
+                    ><time datetime="2026-12-18">18 dic 2026</time>
+                  </p>
+                  <h3>
+                    <a href="#log"
+                      >[EJEMPLO] Por qué tu teléfono sabe dónde estás</a
+                    >
+                  </h3>
+                  <p>
+                    [EJEMPLO] El GPS explicado con una taza de café y tres
+                    satélites.
+                  </p>
+                  <span class="etiqueta">Ciencia y tecnología</span>
+                </article>
+                <p class="commit__letrero" aria-hidden="true">Video</p>
+              </li>
+              <li class="commit">
+                <span class="commit__nodo" aria-hidden="true"></span>
+                <article class="commit__tarjeta">
+                  <p class="commit__hash mono">
+                    <span>7b21d0a</span
+                    ><time datetime="2026-12-14">14 dic 2026</time>
+                  </p>
+                  <h3>
+                    <a href="#log">[EJEMPLO] El día que borré producción</a>
+                  </h3>
+                  <p>
+                    [EJEMPLO] Qué pasó, por qué y cómo lo arreglé sin llorar
+                    (mucho).
+                  </p>
+                  <span class="etiqueta">Programación</span>
+                </article>
+                <p class="commit__letrero" aria-hidden="true">Rotura</p>
+              </li>
+              <li class="commit">
+                <span class="commit__nodo" aria-hidden="true"></span>
+                <article class="commit__tarjeta">
+                  <p class="commit__hash mono">
+                    <span>e5c03b8</span
+                    ><time datetime="2026-12-09">9 dic 2026</time>
+                  </p>
+                  <h3>
+                    <a href="#log"
+                      >[EJEMPLO] La primera computadora era una persona</a
+                    >
+                  </h3>
+                  <p>
+                    [EJEMPLO] Un short sobre el origen de la palabra
+                    «computadora».
+                  </p>
+                  <span class="etiqueta">Historia y cultura</span>
+                </article>
+                <p class="commit__letrero" aria-hidden="true">Short</p>
+              </li>
+              <li class="commit">
+                <span class="commit__nodo" aria-hidden="true"></span>
+                <article class="commit__tarjeta">
+                  <p class="commit__hash mono">
+                    <span>1d4e7f2</span
+                    ><time datetime="2026-12-02">2 dic 2026</time>
+                  </p>
+                  <h3>
+                    <a href="#taller">[EJEMPLO] La web de Commit&amp;Cafe</a>
+                  </h3>
+                  <p>
+                    [EJEMPLO] Un estudio 3D, un panel de contenido y mucho café.
+                  </p>
+                  <span class="etiqueta">Programación</span>
+                </article>
+                <p class="commit__letrero" aria-hidden="true">Proyecto</p>
+              </li>
+              <li class="commit">
+                <span class="commit__nodo" aria-hidden="true"></span>
+                <article class="commit__tarjeta">
+                  <p class="commit__hash mono">
+                    <span>0000000</span
+                    ><time datetime="2026-11-18">18 nov 2026</time>
+                  </p>
+                  <h3><a href="#log">git init</a></h3>
+                  <p>El primer commit del estudio. Todo empieza aquí.</p>
+                  <span class="etiqueta">Nota</span>
+                </article>
+                <p class="commit__letrero" aria-hidden="true">Inicio</p>
+              </li>
+            </ol>
+          </div>
+
+          <div class="log__fin rv">
+            <p class="mono">$ git log --all</p>
+            <a class="btn iman" href="#log"
+              >Ver todo el log
+              <span class="flecha" aria-hidden="true">→</span></a
+            >
+          </div>
+        </div>
+      </section>
+
+      <svg
+        class="goteo goteo--a-crema"
+        viewBox="0 0 1440 56"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M0 56V18c60 0 70 14 120 14s40-20 110-20 70 30 120 30 60-26 130-26 50 16 110 16 80-22 150-22 40 28 110 28 70-24 140-24 50 18 120 18 60-20 130-20 80 24 140 24 40-16 60-16v56z"
+        />
+      </svg>
+
+      <!-- 03 TALLER -->
+      <section class="sec crema" id="taller" aria-labelledby="t-taller">
+        <div class="wrap">
+          <div class="sec__cab rv">
+            <span class="sec__num" aria-hidden="true">03</span>
+            <h2 class="sec__titulo" id="t-taller">El <em>taller</em></h2>
+            <p class="sec__sub">
+              Proyectos contados como un relato: por qué lo hice, qué se rompió
+              y qué aprendí.
+            </p>
+          </div>
+          <ul class="proyectos">
+            <li class="polaroid rv">
+              <span class="polaroid__pin" aria-hidden="true"></span>
+              <div class="polaroid__foto">
+                <span class="marca" aria-hidden="true"></span>
+              </div>
+              <h3><a href="#taller">[EJEMPLO] La web de Commit&amp;Cafe</a></h3>
+              <p>[EJEMPLO] Simplemente commits y café.</p>
+              <span class="estado estado--vivo"
+                ><i aria-hidden="true"></i>En construcción</span
+              >
+            </li>
+            <li class="polaroid rv">
+              <span class="polaroid__pin" aria-hidden="true"></span>
+              <div class="polaroid__foto">
+                <span class="marca" aria-hidden="true"></span>
+              </div>
+              <h3><a href="#taller">[EJEMPLO] Otro proyecto</a></h3>
+              <p>[EJEMPLO] Una frase sin tecnicismos.</p>
+              <span class="estado"><i aria-hidden="true"></i>Publicado</span>
+            </li>
+            <li class="polaroid polaroid--idea rv">
+              <p class="mano">¿El próximo?<br />Se aceptan ideas ☕</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <svg
+        class="goteo goteo--a-carbon"
+        viewBox="0 0 1440 56"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M0 56V22c80 0 60-16 140-16s60 26 120 26 70-22 140-22 50 30 120 30 80-26 150-26 40 18 100 18 70-28 150-28 60 22 120 22 50-14 120-14 70 26 140 26 60-18 140-18v56z"
+        />
+      </svg>
+
+      <!-- 04 ÚLTIMO VIDEO -->
+      <section class="sec" id="video" aria-labelledby="t-video">
+        <div class="wrap">
+          <div class="sec__cab rv">
+            <span class="sec__num" aria-hidden="true">04</span>
+            <h2 class="sec__titulo" id="t-video">Último <em>video</em></h2>
+            <p class="sec__sub">
+              Se carga solo desde el canal de YouTube. También aparece en el
+              monitor del estudio.
+            </p>
+          </div>
+          <div class="pantalla rv">
+            <div>
+              <span class="pantalla__play" aria-hidden="true">▶</span>
+              <p>[POR COMPLETAR] El canal todavía no tiene videos.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- PIE / CONTACTO -->
+    <footer class="pie" id="contacto">
+      <div class="wrap">
+        <h2>¿Un <span class="mano">café</span>?</h2>
+        <div class="pie__fila">
+          <a class="btn iman" href="mailto:danielcc.dev@gmail.com"
+            >Escríbeme <span class="flecha" aria-hidden="true">→</span></a
+          >
+          <ul class="redes">
+            <li>
+              <a href="https://www.youtube.com/channel/UCXHQ-YgUsq2VHAaLa_WeHsg"
+                >YouTube</a
+              >
+            </li>
+            <li><a href="https://www.tiktok.com/@commitcafe7">TikTok</a></li>
+            <li>
+              <a href="https://www.instagram.com/commitandcafe/">Instagram</a>
+            </li>
+            <li><a href="https://github.com/DanielC-04">GitHub</a></li>
+          </ul>
+        </div>
+        <div class="pie__legal mono">
+          <span>© 2026 Commit&amp;Cafe</span>
+          <span>Hecho con Astro y mucho café</span>
+        </div>
+      </div>
+    </footer>
+
+    <p class="aviso-boceto mono">Boceto · no es el sitio real</p>
+
+    <script>
+      (() => {
+        const $ = (s, c = document) => c.querySelector(s);
+        const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+        const movimiento = matchMedia(
+          "(prefers-reduced-motion: no-preference)",
+        );
+
+        /* --- HEAD de la navegación: qué sección estás viendo --- */
+        const head = $(".nav__head");
+        const enlaces = $$(".nav__links a");
+        function moverHead(a) {
+          if (!a) {
+            head.style.opacity = "0";
+            return;
+          }
+          head.style.opacity = "1";
+          head.style.left = a.offsetLeft + a.offsetWidth / 2 + "px";
+        }
+        function marcar(id) {
+          let activo = null;
+          enlaces.forEach((a) => {
+            if (a.getAttribute("href") === "#" + id) {
+              a.setAttribute("aria-current", "true");
+              activo = a;
+            } else a.removeAttribute("aria-current");
+          });
+          moverHead(activo);
+        }
+        const io = new IntersectionObserver(
+          (entradas) => {
+            entradas.forEach((e) => {
+              if (e.isIntersecting) marcar(e.target.id);
+            });
+          },
+          { rootMargin: "-45% 0px -50% 0px" },
+        );
+        $$("main section[id], footer[id]").forEach((s) => io.observe(s));
+        enlaces.forEach((a) => {
+          a.addEventListener("mouseenter", () => moverHead(a));
+          a.addEventListener("mouseleave", () =>
+            moverHead($('.nav__links a[aria-current="true"]')),
+          );
+        });
+
+        /* --- taza y git log: avanzan con el scroll --- */
+        const pct = $(".js-pct");
+        const taza = $(".taza__cafe");
+        const log = $(".log");
+        const commits = $$(".commit");
+        const usaCssScroll = CSS.supports("animation-timeline", "scroll()");
+        let pendiente = false;
+
+        function alBajar() {
+          pendiente = false;
+          const max = document.documentElement.scrollHeight - innerHeight || 1;
+          const p = Math.min(1, Math.max(0, scrollY / max));
+          pct.textContent = Math.round(p * 100);
+          // el pie es bajo y nunca cruza el centro: al llegar al final, es "Contacto"
+          if (p > 0.995) marcar("contacto");
+          if (!usaCssScroll) taza.style.setProperty("--p", p);
+
+          // el HEAD del log llega hasta la mitad de la pantalla
+          const caja = log.getBoundingClientRect();
+          const recorrido = Math.min(
+            1,
+            Math.max(0, (innerHeight * 0.55 - caja.top) / caja.height),
+          );
+          log.style.setProperty("--p", movimiento.matches ? recorrido : 1);
+          let actual = -1;
+          commits.forEach((c, i) => {
+            const nodo = c
+              .querySelector(".commit__nodo")
+              .getBoundingClientRect();
+            const on =
+              !movimiento.matches ||
+              nodo.top + nodo.height / 2 <= innerHeight * 0.55;
+            c.classList.toggle("encendido", on);
+            if (on) actual = i;
+          });
+          commits.forEach((c, i) => c.classList.toggle("actual", i === actual));
+        }
+        addEventListener(
+          "scroll",
+          () => {
+            if (!pendiente) {
+              pendiente = true;
+              requestAnimationFrame(alBajar);
+            }
+          },
+          { passive: true },
+        );
+        addEventListener("resize", alBajar);
+        alBajar();
+
+        /* --- pausar las cintas (WCAG 2.2.2) --- */
+        const cintas = $(".cintas");
+        const pausa = $(".cintas__pausa");
+        pausa.addEventListener("click", () => {
+          const pausadas = cintas.classList.toggle("pausadas");
+          pausa.textContent = pausadas ? "Reanudar cintas" : "Pausar cintas";
+        });
+
+        /* --- menú móvil --- */
+        const menu = $("#menu-movil");
+        const botonMenu = $(".nav__menu");
+        function abrirMenu(abrir) {
+          menu.classList.toggle("abierto", abrir);
+          menu.inert = !abrir;
+          botonMenu.setAttribute("aria-expanded", String(abrir));
+          botonMenu.querySelector("span").textContent = abrir
+            ? "Cerrar"
+            : "Menú";
+        }
+        botonMenu.addEventListener("click", () =>
+          abrirMenu(!menu.classList.contains("abierto")),
+        );
+        $$("a", menu).forEach((a) =>
+          a.addEventListener("click", () => abrirMenu(false)),
+        );
+        addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && menu.classList.contains("abierto")) {
+            abrirMenu(false);
+            botonMenu.focus();
+          }
+        });
+
+        /* --- solo con ratón y con movimiento: cursor y botones imán --- */
+        if (matchMedia("(hover: hover)").matches && movimiento.matches) {
+          const cursor = $(".cursor");
+          let mx = 0,
+            my = 0,
+            cx = 0,
+            cy = 0;
+          addEventListener("pointermove", (e) => {
+            mx = e.clientX;
+            my = e.clientY;
+            cursor.classList.add("activo");
+          });
+          document.addEventListener("pointerleave", () =>
+            cursor.classList.remove("activo"),
+          );
+          (function seguir() {
+            cx += (mx - cx) * 0.2;
+            cy += (my - cy) * 0.2;
+            cursor.style.translate = `${cx}px ${cy}px`;
+            requestAnimationFrame(seguir);
+          })();
+          document.addEventListener("pointerover", (e) => {
+            cursor.classList.toggle("grande", !!e.target.closest("a, button"));
+          });
+          $$(".iman").forEach((b) => {
+            b.addEventListener("pointermove", (e) => {
+              const r = b.getBoundingClientRect();
+              b.style.translate = `${(e.clientX - r.left - r.width / 2) * 0.12}px ${(e.clientY - r.top - r.height / 2) * 0.2}px`;
+            });
+            b.addEventListener("pointerleave", () => (b.style.translate = ""));
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>
