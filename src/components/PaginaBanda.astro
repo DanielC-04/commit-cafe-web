@@ -1,0 +1,165 @@
+---
+/*
+  Banda de título de las páginas internas (spec 7.2, boceto
+  paginas-internas.html, propuesta B "La cocina abierta").
+  Sustituye a la columna del estudio: a la izquierda el aro con el paso de
+  la receta al que pertenece la página, su nombre y el título con una nota
+  a mano; a la derecha un recorte del estudio en ilustración (sin 3D, que
+  solo vive en la portada del inicio).
+  Lo que va dentro del componente (slot) sale debajo del título: la
+  entradilla de la página.
+*/
+import { getCollection } from "astro:content";
+import EstudioIlustracion, { type Foco } from "./EstudioIlustracion.astro";
+import { isPublished } from "../lib/log";
+
+interface Props {
+  /** Lo que va dentro del aro: el número del paso o "&" si no es un paso. */
+  aro: string;
+  /** Texto pequeño encima del título, p. ej. "Paso 2 de 4 · Filtrar". */
+  etiqueta: string;
+  titulo: string;
+  /** Nota manuscrita después del título, p. ej. "(todo el riel)". */
+  nota?: string;
+  /** Objeto del estudio que se subraya en la ilustración. */
+  foco?: Foco;
+  /** Para la 404: la taza aparece volcada. */
+  tazaVolcada?: boolean;
+}
+
+const {
+  aro,
+  etiqueta,
+  titulo,
+  nota,
+  foco = "general",
+  tazaVolcada = false,
+} = Astro.props;
+
+// La ilustración dibuja un libro por proyecto y la caja si hay roturas.
+const [proyectos, roturas] = await Promise.all([
+  getCollection("projects", isPublished),
+  getCollection("breaks", isPublished),
+]);
+---
+
+<header class="banda">
+  <div class="banda__ancho">
+    <div class="banda__texto">
+      <div class="banda__cab">
+        <span class="aro" aria-hidden="true">
+          {aro}
+        </span>
+        <p class="banda__etiqueta">{etiqueta}</p>
+        <h1>
+          {titulo}
+          {nota && " "}
+          {nota && <span class="banda__nota">{nota}</span>}
+        </h1>
+      </div>
+      {Astro.slots.has("default") && (
+        <div class="banda__intro">
+          <slot />
+        </div>
+      )}
+    </div>
+
+    <div class="banda__estudio">
+      <EstudioIlustracion
+        foco={foco}
+        proyectos={proyectos.length}
+        roturas={roturas.length > 0}
+        tazaVolcada={tazaVolcada}
+      />
+    </div>
+  </div>
+</header>
+
+<style>
+  .banda {
+    padding-block: var(--espacio-12) var(--espacio-8);
+    border-block-end: var(--borde);
+  }
+  .banda__ancho {
+    display: grid;
+    gap: var(--espacio-8);
+    align-items: center;
+    max-inline-size: 72rem;
+    margin-inline: auto;
+    padding-inline: var(--espacio-4);
+  }
+
+  .banda__cab {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--espacio-1) var(--espacio-6);
+    align-items: center;
+  }
+  .banda__cab .aro {
+    grid-row: span 2;
+  }
+  .banda__etiqueta {
+    align-self: end;
+    color: var(--texto-suave);
+    font-size: var(--texto-sm);
+    font-weight: 600;
+  }
+  .banda h1 {
+    align-self: start;
+    font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4.5rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    /* Que una palabra muy larga (un título de proyecto) no rompa el ancho. */
+    overflow-wrap: anywhere;
+  }
+  .banda__nota {
+    color: var(--vivo);
+    font-family: var(--fuente-mano);
+    font-size: 0.75em;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .banda__intro {
+    margin-block-start: var(--espacio-6);
+    max-inline-size: 40rem;
+    color: var(--texto-suave);
+    font-size: var(--texto-lg);
+  }
+  .banda__intro > :global(* + *) {
+    margin-block-start: var(--espacio-3);
+  }
+
+  /* El recorte del estudio: decorativo, así que en móvil no ocupa sitio. */
+  .banda__estudio {
+    display: none;
+  }
+
+  /* Con menos ancho, el recorte le quitaría sitio al título. */
+  @media (min-width: 60rem) {
+    .banda__ancho {
+      grid-template-columns: minmax(0, 1fr) minmax(14rem, 22rem);
+    }
+    .banda__estudio {
+      display: block;
+      aspect-ratio: 4 / 3;
+      border-radius: var(--radio);
+      overflow: clip;
+    }
+    .banda__estudio :global(.estudio) {
+      inline-size: 100%;
+      block-size: 100%;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .banda {
+      padding-block: var(--espacio-16) var(--espacio-12);
+    }
+    .banda__ancho {
+      padding-inline: var(--espacio-12);
+    }
+  }
+</style>

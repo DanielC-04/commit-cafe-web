@@ -29,6 +29,12 @@
     --fuente-titulos: var(--font-outfit);
     --fuente-texto: var(--font-figtree);
     --fuente-codigo: var(--font-jetbrains);
+    --fuente-mano: var(--font-caveat); /* solo notas cortas (spec 7.2) */
+
+    /* Alto de la barra superior: la columna del estudio se pega debajo. */
+    --alto-barra: 3.5rem;
+    /* Ancho de la cafetera lateral del inicio (0 donde no se muestra). */
+    --lateral: 0px;
 
     /* Escala tipográfica fluida: crece con la pantalla, con límites. */
     --texto-sm: 0.875rem;
@@ -53,5 +59,12 @@
     --radio: 0.5rem;
     --borde: 1px solid color-mix(in srgb, var(--texto) 14%, transparent);
     --objetivo-tactil: 44px;
+  }
+
+  /* La cafetera lateral aparece desde 1100 px (spec 7.2). */
+  @media (min-width: 68.75rem) {
+    :root {
+      --lateral: 7.5rem;
+    }
   }
 }

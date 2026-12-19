@@ -1,0 +1,81 @@
+---
+/*
+  Cabecera común de cada paso de la receta (spec 7.2): el número es la
+  marca que deja una taza sobre la mesa, encima va "Paso N de 4 · Nombre"
+  y el título lleva una nota a mano entre paréntesis.
+*/
+interface Props {
+  numero: 1 | 2 | 3 | 4;
+  /** Nombre del paso: Moler, Filtrar, Servir, Probar. */
+  nombre: string;
+  /** id del <h2>, para el aria-labelledby de la sección. */
+  idTitulo?: string;
+  /** Sin título, la nota va sola (el paso 4 lleva su título en la taza). */
+  titulo?: string;
+  /** Nota manuscrita después del título, p. ej. "(el tema)". */
+  nota: string;
+}
+
+const { numero, nombre, idTitulo, titulo, nota } = Astro.props;
+---
+
+<header class="paso-cab">
+  <span class="aro" aria-hidden="true">
+    {numero}
+  </span>
+  <p class="paso-cab__etiqueta">
+    Paso {numero} de 4 · {nombre}
+  </p>
+  {titulo ? (
+    <h2 id={idTitulo}>
+      {titulo} <span class="paso-cab__nota">{nota}</span>
+    </h2>
+  ) : (
+    <p class="paso-cab__nota paso-cab__nota--sola">{nota}</p>
+  )}
+</header>
+
+<style>
+  .paso-cab {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--espacio-1) var(--espacio-6);
+    align-items: center;
+    margin-block-end: var(--espacio-6);
+  }
+
+  /* El aro (la marca de la taza) es global: ver base.css. */
+  .aro {
+    grid-row: span 2;
+  }
+
+  .paso-cab__etiqueta {
+    align-self: end;
+    color: var(--texto-suave);
+    font-size: var(--texto-sm);
+    font-weight: 600;
+  }
+
+  .paso-cab h2 {
+    align-self: start;
+    font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4.5rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .paso-cab__nota {
+    color: var(--vivo);
+    font-family: var(--fuente-mano);
+    font-size: 0.75em;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .paso-cab__nota--sola {
+    align-self: start;
+    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem);
+    line-height: 1;
+  }
+  :global(.pizarra) .paso-cab__nota {
+    color: var(--texto-suave);
+  }
+</style>

@@ -149,6 +149,12 @@
       (function () {
         const $ = (s) => document.querySelector(s);
         const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        // ?embed: solo la escena, sin textos ni botones (lo usa rediseno.html).
+        if (new URLSearchParams(location.search).has("embed")) {
+          document.querySelectorAll(".ui").forEach((el) => {
+            el.style.display = "none";
+          });
+        }
         let R;
         try {
           R = new THREE.WebGLRenderer({ antialias: true });

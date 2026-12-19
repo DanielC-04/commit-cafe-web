@@ -1,0 +1,59 @@
+---
+/*
+  Botón para pausar el estudio (WCAG 2.2.2: lo que se mueve solo se puede
+  parar). Lo usa la portada del inicio, el único sitio con 3D.
+  - Pone la clase "pausado" en el contenedor [data-escena]: el vapor de la
+    ilustración (CSS) se queda quieto.
+  - Avisa con el evento "estudio:pausa" y la escena 3D se para
+    (scripts/estudio/montar.ts).
+  Sale oculto y el script lo muestra: sin JS no haría nada. Con "reducir
+  movimiento" no hay nada que parar, así que no se muestra.
+  Cada página lo coloca con su propio CSS (.pausa-estudio).
+*/
+---
+
+<button class="pausa-estudio" type="button" hidden data-pausa-estudio>
+  Pausar el estudio
+</button>
+
+<script>
+  const escena = document.querySelector<HTMLElement>("[data-escena]");
+  const boton = document.querySelector<HTMLButtonElement>(
+    "[data-pausa-estudio]",
+  );
+  if (escena && boton) {
+    boton.hidden = false;
+    boton.addEventListener("click", () => {
+      const pausado = escena.classList.toggle("pausado");
+      boton.textContent = pausado ? "Reanudar el estudio" : "Pausar el estudio";
+      escena.dispatchEvent(
+        new CustomEvent("estudio:pausa", { detail: pausado }),
+      );
+    });
+  }
+</script>
+
+<style>
+  .pausa-estudio {
+    min-block-size: var(--objetivo-tactil);
+    padding-inline: var(--espacio-4);
+    border: var(--borde);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--carbon) 80%, transparent);
+    color: var(--texto-suave);
+    font-size: var(--texto-sm);
+    cursor: pointer;
+  }
+  .pausa-estudio:hover {
+    color: var(--texto);
+  }
+  /* El vapor de la ilustración también se queda quieto. */
+  :global(.pausado *) {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pausa-estudio {
+      display: none;
+    }
+  }
+</style>

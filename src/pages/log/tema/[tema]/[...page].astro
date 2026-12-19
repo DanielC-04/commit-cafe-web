@@ -1,0 +1,32 @@
+---
+/* /log/tema/ciencia, /log/tema/historia/2, … — solo temas con entradas (spec 6). */
+import type { GetStaticPaths } from "astro";
+import LogPage from "../../../../components/LogPage.astro";
+import { getLog, facets, type LogEntry } from "../../../../lib/log";
+import { INFO_TEMAS, type Tema } from "../../../../lib/temas";
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const log = await getLog();
+  const { temas } = facets(log);
+  return temas.flatMap((tema) =>
+    paginate(
+      log.filter((e) => e.tema === tema),
+      { pageSize: 20, params: { tema }, props: { tema } },
+    ),
+  );
+}) satisfies GetStaticPaths;
+
+const { page, tema } = Astro.props as {
+  page: import("astro").Page<LogEntry>;
+  tema: Tema;
+};
+const info = INFO_TEMAS[tema];
+---
+
+<LogPage
+  page={page}
+  title={info.nombre}
+  nota="(mesa)"
+  description={`Todo lo publicado sobre ${info.nombre.toLowerCase()}: ${info.notas}.`}
+  tema={tema}
+/>

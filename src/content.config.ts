@@ -11,6 +11,7 @@ import { glob, file } from "astro/loaders";
 import { z } from "astro/zod";
 import { youtubeLoader } from "./lib/youtube-loader";
 import { SITE } from "./site";
+import { TEMAS } from "./lib/temas";
 
 /** Campos que comparten todas las entradas publicables. */
 const base = {
@@ -22,6 +23,40 @@ const base = {
 };
 
 const plataforma = z.enum(["youtube", "tiktok", "instagram", "web"]);
+
+/** Convierte referencias escritas como rutas o nombres de archivo a ids Astro. */
+const aIdDeProyecto = (valor: unknown) => {
+  if (typeof valor !== "string") return valor;
+  const nombre = valor.trim();
+  if (!nombre) return undefined;
+  return nombre
+    .split(/[\\/]/)
+    .at(-1)
+    ?.replace(/\.mdx?$/i, "");
+};
+
+/** Una URL opcional: el panel guarda "" si se deja vacía; eso cuenta como ausente. */
+const urlOpcional = z.preprocess(
+  (valor) => (valor === "" ? undefined : valor),
+  z.url().optional(),
+);
+
+/**
+  Texto opcional: si el panel lo guarda vacío ("") se convierte en null.
+*/
+const textoONull = z.preprocess(
+  (valor) => (typeof valor === "string" && !valor.trim() ? null : valor),
+  z.string().nullable(),
+);
+
+/** Quita elementos vacíos que el panel puede dejar en una lista. */
+const listaDeTexto = z.preprocess(
+  (valor) =>
+    Array.isArray(valor)
+      ? valor.filter((item) => typeof item !== "string" || item.trim())
+      : valor,
+  z.array(z.string().trim()).default([]),
+);
 
 /** Proyectos del Taller: un relato poco técnico por proyecto. */
 const projects = defineCollection({
@@ -37,8 +72,8 @@ const projects = defineCollection({
       stack: z.array(z.string()).default([]),
       links: z.object({
         repo: z.url(),
-        demo: z.url().optional(),
-        video: z.url().optional(),
+        demo: urlOpcional,
+        video: urlOpcional,
       }),
       cover: image().optional(),
       coverAlt: z.string().optional(),
@@ -50,7 +85,7 @@ const devlog = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/devlog" }),
   schema: z.object({
     ...base,
-    project: reference("projects"),
+    project: z.preprocess(aIdDeProyecto, reference("projects")),
     title: z.string(),
   }),
 });
@@ -62,7 +97,7 @@ const breaks = defineCollection({
     ...base,
     title: z.string(),
     summary: z.string().max(200),
-    project: reference("projects").optional(),
+    project: z.preprocess(aIdDeProyecto, reference("projects").optional()),
     severity: z.enum(["susto", "caída", "desastre"]),
   }),
 });
@@ -77,9 +112,14 @@ const posts = defineCollection({
       summary: z.string().max(200),
       kind: z.enum(["short", "note"]),
       platform: plataforma,
+      /** De qué tema habla (spec 5). Si no se elige, es programación. */
+      tema: z.preprocess(
+        (valor) => (valor === "" ? undefined : valor),
+        z.enum(TEMAS).default("programacion"),
+      ),
       /** Enlace externo (obligatorio si la plataforma no es "web"). */
-      url: z.url().optional(),
-      project: reference("projects").optional(),
+      url: urlOpcional,
+      project: z.preprocess(aIdDeProyecto, reference("projects").optional()),
     })
     .refine((p) => p.platform === "web" || p.url, {
       message: 'Si la plataforma no es "web", falta el campo url.',
@@ -100,16 +140,41 @@ const videos = defineCollection({
   }),
 });
 
-/** Estado "Ahora" de la columna fija. Un solo archivo: src/content/now.json */
+/** Estado "Ahora" (página /estudio y escena 3D). Un solo archivo: src/content/now.json */
 const now = defineCollection({
   loader: file("./src/content/now.json"),
   schema: z.object({
     /** Qué se está construyendo ahora, en una frase. */
-    building: z.string().nullable(),
+    building: textoONull,
     /** Último commit o avance, en una frase. */
-    lastCommit: z.string().nullable(),
+    lastCommit: textoONull,
     updatedAt: z.coerce.date(),
   }),
 });
 
-export const collections = { projects, devlog, breaks, posts, videos, now };
+/** Datos personales y listas de la página Estudio, editables desde el panel. */
+const estudio = defineCollection({
+  loader: file("./src/content/estudio.json"),
+  schema: z.object({
+    /** Nombre para la presentación y los datos estructurados del sitio. */
+    nombre: textoONull,
+    /** Presentación con párrafos separados por una línea en blanco. */
+    presentacion: textoONull,
+    /** Elementos del equipo de trabajo. */
+    setup: listaDeTexto,
+    /** Herramientas usadas en el día a día. */
+    herramientas: listaDeTexto,
+    /** Pasos del proceso para hacer un video. */
+    proceso: listaDeTexto,
+  }),
+});
+
+export const collections = {
+  projects,
+  devlog,
+  breaks,
+  posts,
+  videos,
+  now,
+  estudio,
+};

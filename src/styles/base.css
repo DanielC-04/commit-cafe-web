@@ -143,10 +143,116 @@
   .pendiente {
     color: var(--texto-suave);
   }
+
+  /* Pasos de la receta en el inicio (spec 7.2): banda a todo lo ancho y
+     contenido centrado. Paso 1 va en crema (.pizarra). */
+  .paso {
+    padding-block: clamp(4rem, 2rem + 7vw, 9rem);
+    scroll-margin-block-start: var(--alto-barra);
+  }
+  .paso__ancho {
+    max-inline-size: 72rem;
+    margin-inline: auto;
+    padding-inline: var(--espacio-4);
+  }
+  @media (min-width: 64rem) {
+    .paso__ancho {
+      padding-inline: var(--espacio-12);
+    }
+  }
+  .paso__intro {
+    max-inline-size: 40rem;
+    margin-block-end: var(--espacio-12);
+    color: var(--texto-suave);
+    font-size: var(--texto-lg);
+  }
+
+  /* La marca de una taza sobre la mesa (dos aros de café). La usan la
+     cabecera de cada paso del inicio y la banda de las páginas internas. */
+  .aro {
+    display: grid;
+    place-items: center;
+    inline-size: clamp(4.75rem, 3rem + 4vw, 7rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      transparent 58%,
+      color-mix(in srgb, var(--naranja) 70%, transparent) 60% 66%,
+      color-mix(in srgb, var(--naranja) 25%, transparent) 70%,
+      transparent 72%
+    );
+    color: var(--vivo);
+    font-family: var(--fuente-titulos);
+    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem);
+    font-weight: 800;
+    rotate: -12deg;
+  }
+  /* Sobre crema el número va en tinta (el naranja no llega al contraste). */
+  .pizarra .aro {
+    color: var(--texto);
+  }
+
+  /* Botones de la receta (portada y paso 4). */
+  .boton {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espacio-3);
+    min-block-size: 3.125rem;
+    padding-inline: var(--espacio-4) var(--espacio-5);
+    border-radius: var(--radio);
+    background: var(--vivo);
+    color: var(--carbon);
+    font-family: var(--fuente-titulos);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .boton--linea {
+    padding-inline: var(--espacio-5);
+    background: transparent;
+    color: var(--texto);
+    box-shadow: inset 0 0 0 1px var(--crema-apagada);
+  }
+  .boton--linea:hover {
+    box-shadow: inset 0 0 0 2px var(--texto);
+  }
+  /* Tacita que se llena al pasar el ratón o enfocar el botón. */
+  .tacita {
+    position: relative;
+    inline-size: 1.125rem;
+    block-size: 1rem;
+    border: 2px solid currentColor;
+    border-block-start: 0;
+    border-radius: 0 0 6px 6px;
+    overflow: hidden;
+  }
+  .tacita::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    transform-origin: bottom;
+    scale: 1 0.25;
+  }
+  .boton:hover .tacita::after,
+  .boton:focus-visible .tacita::after {
+    scale: 1 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .boton {
+      transition: translate 0.25s ease-out;
+    }
+    .boton:hover {
+      translate: 0 -2px;
+    }
+    .tacita::after {
+      transition: scale 0.4s ease-out;
+    }
+  }
 }
 
-/* Transiciones entre páginas (View Transitions nativas, sin JS). La
-   columna del estudio tiene nombre propio y se queda quieta. */
+/* Transiciones entre páginas (View Transitions nativas, sin JS). */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;

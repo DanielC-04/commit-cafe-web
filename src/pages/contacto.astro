@@ -4,16 +4,11 @@
   tiene servidor, así que no hay formulario hasta la fase 4.
 */
 import DeskLayout from "../layouts/DeskLayout.astro";
-import { SITE, POR_COMPLETAR, type SocialKey } from "../site";
+import PaginaBanda from "../components/PaginaBanda.astro";
+import { SITE, POR_COMPLETAR, SOCIAL_LABELS, type SocialKey } from "../site";
 
-const LABELS: Record<SocialKey, string> = {
-  youtube: "YouTube",
-  tiktok: "TikTok",
-  instagram: "Instagram",
-  github: "GitHub",
-};
 const canales = (Object.keys(SITE.social) as SocialKey[]).map((k) => ({
-  label: LABELS[k],
+  label: SOCIAL_LABELS[k],
   href: SITE.social[k],
 }));
 ---
@@ -21,15 +16,22 @@ const canales = (Object.keys(SITE.social) as SocialKey[]).map((k) => ({
 <DeskLayout
   title="Contacto"
   description="Cómo escribir a Commit&Cafe: correo y canales."
-  foco="taza"
 >
-  <div class="prosa">
-    <h1>Contacto</h1>
+  <PaginaBanda
+    slot="banda"
+    aro="4"
+    etiqueta="Paso 4 de 4 · Probar"
+    titulo="Contacto"
+    nota="(¿un café?)"
+    foco="taza"
+  >
     <p>
       Para colaboraciones, ideas de video o para contar que algo de aquí te
       sirvió.
     </p>
+  </PaginaBanda>
 
+  <div class="prosa">
     <h2>Correo</h2>
     {SITE.email ? (
       <p>
@@ -61,6 +63,9 @@ const canales = (Object.keys(SITE.social) as SocialKey[]).map((k) => ({
 </DeskLayout>
 
 <style>
+  .prosa > h2:first-child {
+    margin-block-start: 0;
+  }
   .correo {
     font-family: var(--fuente-titulos);
     font-size: var(--titulo-3);

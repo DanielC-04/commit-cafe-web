@@ -1,0 +1,201 @@
+---
+/*
+  Paso 2 · Filtrar (spec 7.2): el log como comandas colgadas de un riel.
+  Lo más nuevo a la izquierda. El riel se desliza en horizontal (scroll
+  nativo con snap); con teclado se recorre con Tab (cada comanda es un
+  enlace) o enfocando la lista y usando las flechas. Los botones mueven una
+  comanda cada vez, para quien usa un ratón sin scroll lateral.
+*/
+import PasoCabecera from "./PasoCabecera.astro";
+import Comanda from "../Comanda.astro";
+import { getLog } from "../../lib/log";
+
+const ULTIMAS = 8;
+const log = await getLog();
+const comandas = log.slice(0, ULTIMAS);
+---
+
+<section class="paso" id="paso-2" aria-labelledby="t-paso-2">
+  <div class="paso__ancho">
+    <PasoCabecera
+      numero={2}
+      nombre="Filtrar"
+      idTitulo="t-paso-2"
+      titulo="Lo que va saliendo"
+      nota="(el log)"
+    />
+    <p class="paso__intro">
+      Cada publicación es una comanda colgada en el riel, con su número de
+      commit. La más nueva, a la izquierda.
+    </p>
+
+    {comandas.length === 0 ? (
+      <div class="riel">
+        <div class="riel__lista">
+          <p class="ticket ticket--vacio">
+            Todavía no hay comandas en el riel. El primer commit está en camino.
+          </p>
+        </div>
+      </div>
+    ) : (
+      <div class="riel" data-riel>
+        <ol class="riel__lista" tabindex="0" aria-label="Últimas publicaciones">
+          {comandas.map((e, i) => (
+            <Comanda entry={e} nivel={3} nueva={i === 0} />
+          ))}
+        </ol>
+        <div class="riel__controles" hidden data-controles>
+          <button type="button" data-mover="-1">
+            Más nuevas
+          </button>
+          <button type="button" data-mover="1">
+            Más antiguas
+          </button>
+        </div>
+      </div>
+    )}
+
+    {log.length > 0 && (
+      <p class="riel__mas">
+        <a href="/log">Ver todo el log</a>
+      </p>
+    )}
+  </div>
+</section>
+
+<script>
+  /*
+    Botones del riel: mueven exactamente una comanda (su ancho + el hueco),
+    medido en el momento, nunca un ancho fijo. Solo se muestran si hay más
+    comandas de las que caben.
+  */
+  for (const riel of document.querySelectorAll<HTMLElement>("[data-riel]")) {
+    const lista = riel.querySelector<HTMLElement>(".riel__lista");
+    const controles = riel.querySelector<HTMLElement>("[data-controles]");
+    if (!lista || !controles) continue;
+
+    const paso = () => {
+      const primera = lista.firstElementChild as HTMLElement | null;
+      const hueco = parseFloat(getComputedStyle(lista).columnGap) || 0;
+      return (primera?.offsetWidth ?? lista.clientWidth) + hueco;
+    };
+
+    const actualizar = () => {
+      controles.hidden = lista.scrollWidth <= lista.clientWidth + 1;
+    };
+    new ResizeObserver(actualizar).observe(lista);
+
+    controles.addEventListener("click", (evento) => {
+      const boton = (evento.target as HTMLElement).closest<HTMLButtonElement>(
+        "[data-mover]",
+      );
+      if (!boton) return;
+      const suave = matchMedia(
+        "(prefers-reduced-motion: no-preference)",
+      ).matches;
+      lista.scrollBy({
+        left: Number(boton.dataset.mover) * paso(),
+        behavior: suave ? "smooth" : "auto",
+      });
+    });
+  }
+</script>
+
+<style>
+  .riel {
+    position: relative;
+  }
+  /* La barra metálica de la que cuelgan las comandas. */
+  .riel::before {
+    content: "";
+    position: absolute;
+    inset: 0.25rem 0 auto;
+    block-size: 0.625rem;
+    border-radius: 0.3rem;
+    background: linear-gradient(var(--crema-apagada), var(--tinta-apagada));
+  }
+  .riel__lista {
+    display: flex;
+    gap: var(--espacio-5);
+    margin: 0;
+    /* Arriba hay sitio para las pinzas: overflow recorta también en vertical. */
+    padding: var(--espacio-5) var(--espacio-1) var(--espacio-8);
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    /* Al llegar al final, la rueda no salta a la página (solo este eje). */
+    overscroll-behavior-x: contain;
+    scrollbar-color: var(--naranja) transparent;
+  }
+  .riel__lista:focus-visible {
+    outline-offset: -3px;
+  }
+
+  /* Cada comanda (Comanda.astro) ocupa un hueco fijo del riel. */
+  .riel__lista > :global(.comanda) {
+    flex: 0 0 min(17.5rem, 78vw);
+    scroll-snap-align: start;
+  }
+  .ticket--vacio {
+    flex-basis: min(24rem, 100%);
+    padding: var(--espacio-6) var(--espacio-5);
+    background: var(--crema);
+    color: var(--tinta-apagada);
+  }
+
+  .riel__controles {
+    display: flex;
+    gap: var(--espacio-3);
+  }
+  .riel__controles[hidden] {
+    display: none;
+  }
+  .riel__controles button,
+  .riel__mas a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--objetivo-tactil);
+    padding-inline: var(--espacio-4);
+    border: var(--borde);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--texto);
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .riel__controles button:hover {
+    border-color: var(--texto);
+  }
+  .riel__mas {
+    margin-block-start: var(--espacio-6);
+  }
+  .riel__mas a {
+    border: 0;
+    padding-inline: 0;
+    text-decoration-color: var(--vivo);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Las comandas "se cuelgan" al entrar en pantalla (solo mejora). */
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      @keyframes colgar {
+        from {
+          opacity: 0;
+          translate: 0 -2.5rem;
+          rotate: -8deg;
+        }
+      }
+      .riel__lista > :global(.comanda) {
+        /* Longhands, no el atajo `animation`: el minificador mete el timeline
+           dentro del atajo y Chrome descarta la declaración entera. */
+        animation-name: colgar;
+        animation-duration: auto;
+        animation-timing-function: ease-out;
+        animation-fill-mode: backwards;
+        animation-timeline: view(block);
+        animation-range: entry 10% entry 80%;
+      }
+    }
+  }
+</style>

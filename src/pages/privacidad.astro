@@ -4,19 +4,25 @@
   incrustados, ESTA página se actualiza en el mismo PR.
 */
 import DeskLayout from "../layouts/DeskLayout.astro";
+import PaginaBanda from "../components/PaginaBanda.astro";
 import { SITE, POR_COMPLETAR } from "../site";
 ---
 
 <DeskLayout
   title="Privacidad"
   description="Qué datos recoge este sitio (casi ninguno) y por qué."
-  foco="general"
 >
-  <div class="prosa">
-    <h1>Privacidad</h1>
+  <PaginaBanda
+    slot="banda"
+    aro="&"
+    etiqueta="La letra pequeña"
+    titulo="Privacidad"
+  >
     <p>Versión corta: este sitio no te sigue.</p>
+  </PaginaBanda>
 
-    <h2>Lo que no hay</h2>
+  <div class="prosa">
+    <h2 class="primero">Lo que no hay</h2>
     <ul>
       <li>No hay cookies.</li>
       <li>No hay analítica ni rastreadores publicitarios.</li>
@@ -61,3 +67,9 @@ import { SITE, POR_COMPLETAR } from "../site";
     )}
   </div>
 </DeskLayout>
+
+<style>
+  .primero {
+    margin-block-start: 0;
+  }
+</style>

@@ -1,18 +1,20 @@
 # Commit&Cafe — Especificación de la web (para agente de programación)
 
-**Versión 1.2 · 2026-11-20.** Esta copia dentro del repo es la fuente de verdad. Cambios al final, en las secciones 15 y 16.
+**Versión 1.3 · 2026-12-19.** Esta copia dentro del repo es la fuente de verdad. Cambios al final, en las secciones 15, 16 y 17. La v1.3 cambia el diseño ("la receta", sección 7.2) y abre el canal a más temas; donde choque con lo anterior, manda la 7.2.
 
 > Léelo completo antes de escribir código. Trabajas **junto a una persona**: estudiante de último año de desarrollo de software, con poca experiencia profesional. Explica cada decisión en lenguaje simple, haz cambios pequeños y evita la sobreingeniería.
 
 ## 1. Qué es esta web
 
-El **estudio personal** del creador del canal Commit&Cafe (YouTube, TikTok e Instagram, en español, sobre desarrollo de software). No es un portafolio frío: es la mesa de trabajo donde se mezcla todo, y **crece conforme crece su autor**.
+El **estudio personal** del creador del canal Commit&Cafe (YouTube, TikTok e Instagram, en español). No es un portafolio frío: es la mesa de trabajo donde se mezcla todo, y **crece conforme crece su autor**.
 
+- **Temas** (v1.3): el canal no es solo de programación. Hay tres: **Programación**, **Ciencia y tecnología** e **Historia y cultura**. La lista vive en un solo sitio (`src/lib/temas.ts`); sumar un tema es añadirlo ahí.
 - Concepto: la web es el `git log` del estudio. Cada contenido nuevo (video, proyecto, pizarra, nota) es un "commit" en una línea de tiempo única.
+- Diseño (v1.3): la página se recorre como **una receta para preparar un café**, en cuatro pasos (sección 7.2).
 - Los proyectos se cuentan como **relato poco técnico** (por qué, qué se rompió, qué aprendí) con enlace a GitHub, demo y video.
 - Hoy casi no hay contenido. **Todo el diseño debe funcionar con 3 entradas y seguir funcionando con 300.**
 - Idioma: español (`es`). Preparar la estructura para sumar inglés después, sin implementarlo ahora.
-- Bocetos de referencia en `/docs/boceto/`: `boceto-web.html` (estructura 2D: inicio y página de proyecto) y `estudio-3d.html` (el estudio en 3D). Se unen como describe la sección 7.1.
+- Bocetos de referencia en `/docs/boceto/`: **`rediseno.html`** (la receta; el que manda desde la v1.3), `estudio-3d.html` (el estudio en 3D, ahora fondo del inicio) y `boceto-web.html` (estructura 2D original; sigue valiendo para la página de proyecto).
 
 ## 2. Principio de escalabilidad (lo más importante)
 
@@ -61,8 +63,9 @@ CLAUDE.md               importa AGENTS.md (Claude Code lee este archivo)
 
 Todas con `draft: boolean` (los borradores no se publican), `publishedAt: date` y `tags[]` opcional. El slug sale del **nombre del archivo** (Astro lo da como `id`); no se escribe a mano.
 
-- **El log no es una colección: se calcula.** `src/lib/log.ts` junta todas las colecciones publicadas + los videos de YouTube y produce filas con: `title`, `summary`, `kind` (`video|short|project|devlog|break|board|note`), `platform` (`youtube|tiktok|instagram|web`), `url`, `hash` (7 caracteres derivados del id), `tags[]`, `project?`, `publishedAt`. Así cada contenido se escribe **una sola vez**.
-- **`posts`** (lo que no tiene otra colección): `title`, `summary`, `kind` (`short|note`), `platform`, `url?` (para TikTok/Instagram cargados a mano), `project?`.
+- **El log no es una colección: se calcula.** `src/lib/log.ts` junta todas las colecciones publicadas + los videos de YouTube y produce filas con: `title`, `summary`, `kind` (`video|short|project|devlog|break|board|note`), `platform` (`youtube|tiktok|instagram|web`), `tema?`, `url`, `hash` (7 caracteres derivados del id), `tags[]`, `project?`, `publishedAt`. Así cada contenido se escribe **una sola vez**.
+- **`tema`** (v1.3): `programacion|ciencia|historia`. Se elige en `posts` (por defecto `programacion`). Proyectos, devlog y roturas son siempre `programacion`. Los videos de YouTube llegan del feed sin tema: quedan sin tema hasta que exista una forma de asignarlo a mano **[POR DECIDIR]**; no se adivina por el título.
+- **`posts`** (lo que no tiene otra colección): `title`, `summary`, `kind` (`short|note`), `platform`, `tema`, `url?` (para TikTok/Instagram cargados a mano), `project?`.
 - **`projects`**: `title`, `tagline` (una frase sin tecnicismos), `status` (`idea|building|shipped|paused|broken`), `startedAt`, `stack[]`, `links { repo, demo?, video? }`, `cover?`, y el cuerpo en MDX con las secciones: Por qué lo hice / Qué se rompió / Qué aprendí.
 - **`devlog`**: `project` (referencia), `title`, `publishedAt`, cuerpo corto. Aparece dentro de la página del proyecto.
 - **`breaks`** (roturas; fase 2): `title`, `summary`, `project?`, `severity` (`susto|caída|desastre`), cuerpo con Qué pasó / Por qué / Cómo lo arreglé. Alimenta `/roturas` y el log.
@@ -77,8 +80,9 @@ Todas con `draft: boolean` (los borradores no se publican), `publishedAt: date` 
 
 | Ruta                                                             | Contenido                                                                                                         | Fase              |
 | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------- |
-| `/`                                                              | Columna fija (taza, nombre, "Ahora", canales) + log + vistas previas de secciones activas                         | 1                 |
+| `/`                                                              | La receta (7.2): portada con el estudio 3D a pantalla completa y los pasos Moler, Filtrar, Servir y Probar        | 1 (rediseño v1.3) |
 | `/log`, `/log/[page]`, `/log/tipo/[kind]`, `/log/etiqueta/[tag]` | Feed completo paginado; los filtros son **rutas estáticas** (cero JS). Un filtro solo se genera si tiene entradas | 1                 |
+| `/log/tema/[tema]`                                               | Filtro por tema, igual que los demás: solo existe si el tema tiene entradas                                       | rediseño v1.3     |
 | `/taller` y `/taller/[slug]`                                     | Lista de proyectos y relato de cada uno                                                                           | 1 (plantilla) / 2 |
 | `/estudio`                                                       | Quién soy, setup, herramientas, cómo hago un video                                                                | 1                 |
 | `/contacto`                                                      | Correo (`mailto:`) y canales. Formulario solo en la fase 4 si hace falta                                          | 1                 |
@@ -141,6 +145,28 @@ En Pizarra el **anillo de foco es carbón**, no naranja (WCAG 2.2 pide ≥ 3:1 p
 
 **Logo y marca:** usar los SVG del kit (`/public/brand/`). Nunca deformar, rotar ni recolorear el `&`. Favicon desde `icono.svg` (`favicon.svg`, `favicon.ico` 32 px, `apple-touch-icon.png` 180 px) y `og-default.png` 1200×630. La "taza viva" anima solo el vapor (trazo naranja separado en `icono.svg`), nunca la forma del `&`. Bajo 150 px, solo el ícono sin texto. Nombre siempre **Commit&Cafe**.
 
+### 7.2 La receta (rediseño v1.3)
+
+Referencia: `docs/boceto/rediseno.html`. Se toma **la idea** de un sitio que guía todo con una sola metáfora, no los componentes de otro proyecto: aquí la metáfora es **preparar un café**, y cada sección es un paso de la receta. Como la receta es una secuencia real, los pasos sí se numeran (excepción a la regla de la sección 7).
+
+| Paso        | Qué muestra                                                   | Pieza visual                                                    |
+| ----------- | ------------------------------------------------------------- | --------------------------------------------------------------- |
+| Portada     | Estudio 3D a pantalla completa de fondo, nombre y dos botones | `estudio-3d.html` sin textos; comanda impresa (solo escritorio) |
+| 1 · Moler   | Los tres temas, con "notas de cata" y nivel de tueste         | Granos de café; sección en crema                                |
+| 2 · Filtrar | El log: lo último publicado                                   | Riel con comandas (hash, fecha, tipo) que se desliza en X       |
+| 3 · Servir  | El video destacado y lo que sale del Taller                   | Pizarra "Especial del día" y bolsas de café tostado             |
+| 4 · Probar  | Contacto y redes                                              | Taza vista desde arriba con el texto dentro                     |
+
+- **Cafetera lateral** (≥ 1100 px): un filtro V60 que se vacía y una taza que se llena con el scroll (0–250 ml), con un enlace por paso (`aria-current="step"` en el actual). Es navegación real (`<nav>`); el dibujo es decorativo.
+- **Barra superior:** logo, "Receta del día · paso actual" y el botón **La carta**, que abre un `<dialog>` con los cuatro pasos.
+- **Fondo de la portada:** la escena 3D es `aria-hidden` y no lleva contenido (se mantiene la regla de 7.1). Si no hay WebGL o se pide movimiento reducido, se ve la ilustración estática.
+- **Assets de marca nuevos:** `public/brand/taza.svg` (taza de frente con el `&` del logo y el vapor del logo) y `public/brand/filtro-v60.svg`. Salen de los trazados de `icono.svg`, sin deformarlos.
+- **Excepción aprobada por la persona (2026-12-19):** en la taza de la cafetera, la parte del `&` que queda bajo el café se ve en carbón (el color de `monocromo_oscuro.svg`), como si el café la tapara. La forma del `&` no cambia y solo se usan colores del kit.
+- **Fuente manuscrita:** **Caveat**, solo para notas cortas ("Pasa, siéntate…", "notas de cata"). Nunca para texto largo ni para títulos.
+- **Movimiento:** todo dentro de `prefers-reduced-motion: no-preference`. Las animaciones de scroll (`animation-timeline`) son mejora progresiva con alternativa en JS o estática. Lo que se mueve solo tiene botón de pausa (WCAG 2.2.2).
+- **Páginas internas** (`/log`, `/taller`, `/estudio`…): toman la barra, la carta, la paleta y la tipografía de la receta. Su diseño detallado se decide al rehacer cada una, en su propio PR.
+- La columna fija de la v1.2 (7, "Maquetación") desaparece del inicio; el estudio pasa a ser el fondo de la portada.
+
 ## 8. SEO
 
 - `<title>` y `meta description` únicos por página; URL canónica; `lang="es"`.
@@ -176,6 +202,8 @@ En Pizarra el **anillo de foco es carbón**, no naranja (WCAG 2.2 pide ≥ 3:1 p
 Cada fase termina con: build limpio, Lighthouse sin regresión, revisión a 1440 / 768 / 390 px y despliegue.
 
 **Fase 0 · Cimientos.** Repo, Astro + TypeScript, `AGENTS.md` + `CLAUDE.md`, tokens CSS, fuentes, logos y favicons en `/public/brand`, layouts base (`BaseLayout`, `DeskLayout`), cabeceras y CSP, CI (`astro check` + build + Prettier + `pnpm audit`), despliegue en la URL gratuita del hosting (el dominio puede llegar después). _Criterio:_ una página de prueba publicada con la paleta y la tipografía correctas.
+
+**Rediseño · La receta (v1.3).** Se hace por partes, un PR cada una, hacia `develop`: (1) spec y campo `tema`; (2) base visual: barra, la carta, Caveat y assets de marca; (3) portada con el estudio 3D; (4) pasos 1 y 2; (5) paso 3 y cafetera lateral; (6) paso 4 y páginas internas. _Criterio:_ cada parte deja el sitio publicable y pasa la revisión a 1440 / 768 / 390 px.
 
 **Fase 1a · Primer lanzamiento (MVP).** Inicio con columna fija (ilustración del estudio) y log, `/log`, plantilla de proyecto, `/estudio`, `/contacto`, `/privacidad`, 404, SEO base, analítica, cabeceras de seguridad, colecciones con esquemas y la lógica de "puerta de contenido". Cargar 3–5 entradas reales (por ejemplo, el primer video y el primer proyecto en curso). _Criterio:_ una persona nueva entiende de qué va en 10 segundos y agregar una entrada no requiere tocar código.
 
@@ -234,3 +262,12 @@ Cada fase termina con: build limpio, Lighthouse sin regresión, revisión a 1440
 - Presupuesto de JS: < 50 KB inicial + ≤ 200 KB diferidos para la escena 3D.
 - Fase 1 dividida en 1a (sitio HTML con ilustración) y 1b (escena 3D). Fases 2 y 3 suman estante, caja, pizarra y ventana.
 - Títulos en Outfit.
+
+## 17. Cambios de la v1.3 (2026-12-19)
+
+- Diseño: nueva sección 7.2, "La receta". El inicio se recorre como la preparación de un café en cuatro pasos (Moler, Filtrar, Servir, Probar). Boceto en `docs/boceto/rediseno.html`.
+- El estudio 3D pasa de la columna fija a fondo de la portada, a pantalla completa. El contenido sigue siempre en HTML.
+- Temas: el canal suma **Ciencia y tecnología** e **Historia y cultura** a **Programación**. Nuevo campo `tema` en `posts` y en las filas del log; nueva ruta `/log/tema/[tema]`.
+- Marca: assets `taza.svg` y `filtro-v60.svg`, y una excepción aprobada para el `&` bajo el café (7.2).
+- Tipografía: Caveat para notas cortas manuscritas.
+- Fases: el rediseño se hace en seis PR pequeños (sección 11).

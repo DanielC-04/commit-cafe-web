@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Boceto · páginas internas (la receta)</title>
+    <!--
+      Boceto de la parte 6b del rediseño (spec 7.2, "Páginas internas").
+      Dos propuestas para /log y para la ficha de un proyecto (/taller/…):
+        A · "La barra": se queda la columna con el estudio, pero más ligera.
+        B · "La cocina abierta": sin columna, todo a lo ancho como el inicio.
+      Es un archivo de trabajo: no se publica. Los textos [EJEMPLO] no son
+      datos reales.
+    -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;800&family=Figtree:wght@400;600&family=JetBrains+Mono:wght@400;700&family=Caveat:wght@500;700&display=swap"
+    />
+    <style>
+      :root {
+        --carbon: #1b1d1c;
+        --carbon-alto: #262928;
+        --crema: #f5e8d5;
+        --crema-alta: #eadbc4;
+        --crema-apagada: #b8ae9e;
+        --tinta-apagada: #5c5650;
+        --naranja: #e8913f;
+        --linea: #ffffff1f;
+        --f-titulo: "Outfit", system-ui, sans-serif;
+        --f-texto: "Figtree", system-ui, sans-serif;
+        --f-codigo: "JetBrains Mono", ui-monospace, monospace;
+        --f-tiza: "Caveat", cursive;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #111312;
+        color: var(--crema);
+        font: 400 1rem/1.55 var(--f-texto);
+      }
+      h1,
+      h2,
+      h3,
+      h4,
+      p {
+        margin: 0;
+      }
+      a {
+        color: inherit;
+      }
+      .mono {
+        font-family: var(--f-codigo);
+      }
+      .tiza {
+        font-family: var(--f-tiza);
+        color: var(--naranja);
+      }
+
+      /* ---------- cabecera del boceto ---------- */
+      .intro {
+        max-width: 64rem;
+        margin: 0 auto;
+        padding: 48px 24px 8px;
+      }
+      .intro h1 {
+        font: 800 2.4rem/1.1 var(--f-titulo);
+      }
+      .intro p {
+        margin-top: 12px;
+        color: var(--crema-apagada);
+        max-width: 46rem;
+      }
+      .propuesta {
+        max-width: 84rem;
+        margin: 56px auto 0;
+        padding: 0 24px;
+      }
+      .propuesta > h2 {
+        font: 800 1.9rem var(--f-titulo);
+      }
+      .propuesta > h2 span {
+        color: var(--naranja);
+      }
+      .propuesta > p {
+        margin: 8px 0 20px;
+        max-width: 52rem;
+        color: var(--crema-apagada);
+      }
+      .propuesta ul.pros {
+        margin: 0 0 24px;
+        padding-left: 20px;
+        color: var(--crema-apagada);
+        max-width: 52rem;
+      }
+      .pantallas {
+        display: grid;
+        gap: 28px;
+      }
+      .rotulo {
+        margin-bottom: 8px;
+        color: var(--crema-apagada);
+        font: 500 0.85rem var(--f-codigo);
+      }
+
+      /* Marco de "navegador" para cada pantalla. */
+      .pantalla {
+        overflow: hidden;
+        border: 1px solid var(--linea);
+        border-radius: 10px;
+        background: var(--carbon);
+      }
+      .barra {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        height: 52px;
+        padding: 0 20px;
+        border-bottom: 1px solid var(--linea);
+        font: 700 0.95rem var(--f-titulo);
+      }
+      .barra__paso {
+        margin-left: auto;
+        color: var(--crema-apagada);
+        font: 400 0.8rem var(--f-texto);
+      }
+      .barra__paso b {
+        color: var(--crema);
+      }
+      .barra__carta {
+        padding: 6px 14px;
+        border: 1px solid var(--naranja);
+        border-radius: 999px;
+        font-size: 0.85rem;
+      }
+      .amp {
+        color: var(--naranja);
+      }
+
+      /* ---------- piezas comunes ---------- */
+      .aro {
+        display: grid;
+        place-items: center;
+        width: 76px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          transparent 58%,
+          #e8913fb3 60% 66%,
+          #e8913f40 70%,
+          transparent 72%
+        );
+        color: var(--naranja);
+        font: 800 1.1rem var(--f-titulo);
+        rotate: -12deg;
+      }
+      .cab {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 2px 20px;
+        align-items: center;
+        margin-bottom: 22px;
+      }
+      .cab .aro {
+        grid-row: span 2;
+      }
+      .cab__etiqueta {
+        align-self: end;
+        color: var(--crema-apagada);
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+      .cab h3 {
+        align-self: start;
+        font: 800 2.6rem/1 var(--f-titulo);
+        letter-spacing: -0.03em;
+      }
+      .cab h3 .tiza {
+        font-size: 0.7em;
+        font-weight: 600;
+        letter-spacing: 0;
+      }
+      .mesas {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 22px;
+      }
+      .mesas span {
+        padding: 6px 14px;
+        border: 1px solid var(--crema-apagada);
+        border-radius: 999px;
+        color: var(--crema-apagada);
+        font-size: 0.85rem;
+      }
+      .mesas span.activa {
+        border-color: var(--naranja);
+        background: var(--naranja);
+        color: var(--carbon);
+        font-weight: 600;
+      }
+
+      /* Comanda: el mismo ticket del paso 2, en vertical. */
+      .comandas {
+        display: grid;
+        gap: 14px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .comanda {
+        position: relative;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 4px 18px;
+        align-items: baseline;
+        padding: 16px 20px;
+        background: var(--crema);
+        color: var(--carbon);
+        mask:
+          radial-gradient(circle 5px at 0 50%, #0000 98%, #000) left / 51% 14px
+            repeat-y,
+          radial-gradient(circle 5px at 100% 50%, #0000 98%, #000) right / 51%
+            14px repeat-y;
+      }
+      .comanda code {
+        color: var(--tinta-apagada);
+        font: 400 0.78rem var(--f-codigo);
+      }
+      .comanda h4 {
+        font: 700 1.1rem/1.2 var(--f-titulo);
+      }
+      .comanda p {
+        grid-column: 2;
+        color: var(--tinta-apagada);
+        font-size: 0.9rem;
+      }
+      .comanda .meta {
+        grid-row: 1 / span 2;
+        grid-column: 3;
+        text-align: right;
+        color: var(--tinta-apagada);
+        font-size: 0.8rem;
+      }
+      .comanda .meta b {
+        display: block;
+        color: var(--carbon);
+      }
+
+      /* Ficha de tueste (etiqueta de la bolsa, en grande). */
+      .ficha {
+        display: grid;
+        gap: 6px;
+        padding: 26px 30px;
+        border-radius: 50% / 14%;
+        background: var(--crema);
+        color: var(--carbon);
+        text-align: center;
+      }
+      .ficha h3 {
+        font: 800 2.2rem/1.05 var(--f-titulo);
+        letter-spacing: -0.02em;
+      }
+      .ficha p {
+        color: var(--tinta-apagada);
+      }
+      .ficha dl {
+        display: grid;
+        grid-template-columns: auto auto;
+        justify-content: center;
+        gap: 2px 12px;
+        margin: 10px 0 0;
+        font-size: 0.85rem;
+        text-align: left;
+      }
+      .ficha dt {
+        color: var(--tinta-apagada);
+      }
+      .ficha dd {
+        margin: 0;
+      }
+      .relato h4 {
+        margin: 22px 0 6px;
+        font: 700 1.3rem var(--f-titulo);
+      }
+      .relato h4 .tiza {
+        font-size: 1.1em;
+      }
+      .relato p {
+        color: var(--crema-apagada);
+        max-width: 38rem;
+      }
+      .devlog {
+        margin-top: 26px;
+        padding-top: 18px;
+        border-top: 1px dashed var(--tinta-apagada);
+      }
+      .devlog h4 {
+        margin-bottom: 12px;
+        font: 700 1.1rem var(--f-titulo);
+      }
+
+      /* ---------- Propuesta A: con columna ---------- */
+      .a {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        min-height: 560px;
+      }
+      .a__columna {
+        display: grid;
+        align-content: start;
+        gap: 16px;
+        padding: 22px;
+        border-right: 1px solid var(--linea);
+      }
+      .ventana {
+        aspect-ratio: 4 / 3;
+        border-radius: 8px;
+        background:
+          radial-gradient(circle at 70% 30%, #e8913f33, transparent 50%),
+          linear-gradient(#2c2f2d, #161817);
+        position: relative;
+      }
+      .ventana::after {
+        /* el monitor y la taza del estudio, en esquemático */
+        content: "";
+        position: absolute;
+        left: 18%;
+        right: 30%;
+        top: 22%;
+        bottom: 38%;
+        border-radius: 4px;
+        background: #111;
+        box-shadow: 0 0 0 3px #333;
+      }
+      .ventana span {
+        position: absolute;
+        right: 8px;
+        bottom: 8px;
+        padding: 4px 10px;
+        border: 1px solid var(--linea);
+        border-radius: 999px;
+        background: #1b1d1ccc;
+        color: var(--crema-apagada);
+        font-size: 0.7rem;
+      }
+      .nota-ahora {
+        padding: 14px 16px;
+        background: var(--crema);
+        color: var(--carbon);
+        rotate: -1.5deg;
+        font-size: 0.85rem;
+      }
+      .nota-ahora .tiza {
+        display: block;
+        color: var(--carbon);
+        font-size: 1.4rem;
+        line-height: 1;
+        margin-bottom: 4px;
+      }
+      .a__columna .quitado {
+        padding: 10px;
+        border: 2px dashed #e8913f80;
+        border-radius: 6px;
+        color: var(--crema-apagada);
+        font-size: 0.8rem;
+        text-decoration: line-through;
+        text-decoration-color: var(--naranja);
+      }
+      .a__contenido {
+        padding: 34px 40px;
+      }
+
+      /* ---------- Propuesta B: sin columna ---------- */
+      .b__banda {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr 260px;
+        gap: 30px;
+        align-items: center;
+        padding: 40px 48px;
+        border-bottom: 1px solid var(--linea);
+        background: radial-gradient(
+          ellipse at 85% 50%,
+          #e8913f22,
+          transparent 60%
+        );
+      }
+      .b__banda .ventana {
+        aspect-ratio: 16 / 10;
+      }
+      .b__cuerpo {
+        padding: 34px 48px 44px;
+      }
+      .b__ficha {
+        display: grid;
+        grid-template-columns: 1fr 280px;
+        gap: 40px;
+        align-items: start;
+      }
+      .cata {
+        position: sticky;
+        top: 16px;
+        padding: 18px 20px;
+        border: 1px solid var(--linea);
+        border-radius: 8px;
+        background: var(--carbon-alto);
+        font-size: 0.9rem;
+      }
+      .cata .tiza {
+        font-size: 1.5rem;
+        line-height: 1;
+      }
+      .cata dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 4px 12px;
+        margin: 10px 0 0;
+      }
+      .cata dt {
+        color: var(--crema-apagada);
+      }
+      .cata dd {
+        margin: 0;
+      }
+
+      .comparar {
+        max-width: 64rem;
+        margin: 64px auto 80px;
+        padding: 0 24px;
+      }
+      .comparar h2 {
+        font: 800 1.6rem var(--f-titulo);
+        margin-bottom: 12px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.95rem;
+      }
+      th,
+      td {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--linea);
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        color: var(--crema-apagada);
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="intro">
+      <p class="tiza">boceto · parte 6b</p>
+      <h1>Páginas internas con la receta</h1>
+      <p>
+        La barra y La carta ya están en todas las páginas. Falta decidir cómo se
+        ve el resto. Hay dos caminos; los dos usan las mismas piezas del inicio
+        (el aro del paso, las comandas del riel, la etiqueta de la bolsa).
+        Abajo, cada propuesta en dos pantallas: el log y la ficha de un
+        proyecto.
+      </p>
+    </header>
+
+    <!-- ===================== PROPUESTA A ===================== -->
+    <section class="propuesta">
+      <h2><span>A</span> · La barra (se queda la columna)</h2>
+      <p>
+        La columna del estudio sigue a la izquierda, como una ventana a la
+        habitación, pero más ligera: sin el menú de secciones ni las redes
+        (están en La carta y en el paso 4). "Ahora" pasa a ser una nota pegada.
+      </p>
+      <ul class="pros">
+        <li>Se nota que sigues "dentro" del estudio en cada página.</li>
+        <li>El 3D sigue cargando en cada página (más peso y batería).</li>
+      </ul>
+
+      <div class="pantallas">
+        <div>
+          <p class="rotulo">/log</p>
+          <div class="pantalla">
+            <div class="barra">
+              <span>&amp; Commit<span class="amp">&amp;</span>Cafe</span>
+              <span class="barra__paso">Receta del día · <b>Log</b></span>
+              <span class="barra__carta">La carta</span>
+            </div>
+            <div class="a">
+              <aside class="a__columna">
+                <div class="ventana"><span>Pausar el estudio</span></div>
+                <div class="nota-ahora">
+                  <span class="tiza">Ahora</span>
+                  Construyendo: [EJEMPLO] la web<br />
+                  Último commit: [EJEMPLO] la cafetera
+                </div>
+                <p class="quitado">
+                  Log · Taller · Roturas · Estudio · Contacto
+                </p>
+                <p class="quitado">YouTube · TikTok · Instagram · GitHub</p>
+              </aside>
+              <div class="a__contenido">
+                <header class="cab">
+                  <span class="aro">2</span>
+                  <p class="cab__etiqueta">Paso 2 · Filtrar</p>
+                  <h3>El log <span class="tiza">(todo el riel)</span></h3>
+                </header>
+                <div class="mesas">
+                  <span class="activa">Todo</span><span>Programación</span
+                  ><span>Ciencia</span><span>Historia</span><span>Videos</span
+                  ><span>Notas</span>
+                </div>
+                <ul class="comandas">
+                  <li class="comanda">
+                    <code>91b43d3</code>
+                    <h4>[EJEMPLO] La web de Commit&amp;Cafe</h4>
+                    <span class="meta"><b>Proyecto</b>20 nov 2026</span>
+                    <p>[EJEMPLO] Resumen de una línea.</p>
+                  </li>
+                  <li class="comanda">
+                    <code>46867c3</code>
+                    <h4>[EJEMPLO] Entrada del devlog</h4>
+                    <span class="meta"><b>Devlog</b>20 nov 2026</span>
+                    <p>[EJEMPLO] Resumen de una línea.</p>
+                  </li>
+                  <li class="comanda">
+                    <code>2e2867e</code>
+                    <h4>[EJEMPLO] Título de un short</h4>
+                    <span class="meta"><b>Short</b>19 nov 2026</span>
+                    <p>[EJEMPLO] Resumen de una línea.</p>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <p class="rotulo">/taller/la-web</p>
+          <div class="pantalla">
+            <div class="barra">
+              <span>&amp; Commit<span class="amp">&amp;</span>Cafe</span>
+              <span class="barra__paso">Receta del día · <b>Taller</b></span>
+              <span class="barra__carta">La carta</span>
+            </div>
+            <div class="a">
+              <aside class="a__columna">
+                <div class="ventana"><span>Pausar el estudio</span></div>
+                <div class="nota-ahora">
+                  <span class="tiza">Ahora</span>
+                  Construyendo: [EJEMPLO] la web
+                </div>
+              </aside>
+              <div class="a__contenido">
+                <div class="ficha">
+                  <p class="mono">lote 001 · en el horno</p>
+                  <h3>[EJEMPLO] La web de Commit&amp;Cafe</h3>
+                  <p>[EJEMPLO] La frase corta del proyecto.</p>
+                  <dl>
+                    <dt>origen</dt>
+                    <dd>Astro + TypeScript + CSS</dd>
+                    <dt>tostado desde</dt>
+                    <dd>[EJEMPLO] nov 2026</dd>
+                  </dl>
+                </div>
+                <div class="relato">
+                  <h4>Por qué lo hice <span class="tiza">(el grano)</span></h4>
+                  <p>[EJEMPLO] El relato del proyecto, en texto normal.</p>
+                  <h4>Qué se rompió <span class="tiza">(se quemó)</span></h4>
+                  <p>[EJEMPLO] …</p>
+                </div>
+                <div class="devlog">
+                  <h4>Devlog del lote</h4>
+                  <ul class="comandas">
+                    <li class="comanda">
+                      <code>46867c3</code>
+                      <h4>[EJEMPLO] Primer deploy</h4>
+                      <span class="meta"><b>Devlog</b>20 nov 2026</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PROPUESTA B ===================== -->
+    <section class="propuesta">
+      <h2><span>B</span> · La cocina abierta (sin columna)</h2>
+      <p>
+        Como el inicio: todo a lo ancho. Cada página abre con una banda con su
+        título y un recorte pequeño del estudio (ilustración, sin 3D). Debajo,
+        el contenido con más espacio. En la ficha, los datos van en una "nota de
+        cata" a un lado.
+      </p>
+      <ul class="pros">
+        <li>Coherente con el inicio y más espacio para leer.</li>
+        <li>Más ligera: el 3D solo vive en la portada.</li>
+        <li>Se pierde la sensación de "ventana" en cada página.</li>
+      </ul>
+
+      <div class="pantallas">
+        <div>
+          <p class="rotulo">/log</p>
+          <div class="pantalla">
+            <div class="barra">
+              <span>&amp; Commit<span class="amp">&amp;</span>Cafe</span>
+              <span class="barra__paso">Receta del día · <b>Log</b></span>
+              <span class="barra__carta">La carta</span>
+            </div>
+            <div class="b__banda">
+              <header class="cab">
+                <span class="aro">2</span>
+                <p class="cab__etiqueta">Paso 2 · Filtrar</p>
+                <h3>El log <span class="tiza">(todo el riel)</span></h3>
+              </header>
+              <div class="ventana"></div>
+            </div>
+            <div class="b__cuerpo">
+              <div class="mesas">
+                <span class="activa">Todo</span><span>Programación</span
+                ><span>Ciencia</span><span>Historia</span><span>Videos</span
+                ><span>Notas</span>
+              </div>
+              <ul class="comandas">
+                <li class="comanda">
+                  <code>91b43d3</code>
+                  <h4>[EJEMPLO] La web de Commit&amp;Cafe</h4>
+                  <span class="meta"><b>Proyecto</b>20 nov 2026</span>
+                  <p>[EJEMPLO] Resumen de una línea.</p>
+                </li>
+                <li class="comanda">
+                  <code>46867c3</code>
+                  <h4>[EJEMPLO] Entrada del devlog</h4>
+                  <span class="meta"><b>Devlog</b>20 nov 2026</span>
+                  <p>[EJEMPLO] Resumen de una línea.</p>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <p class="rotulo">/taller/la-web</p>
+          <div class="pantalla">
+            <div class="barra">
+              <span>&amp; Commit<span class="amp">&amp;</span>Cafe</span>
+              <span class="barra__paso">Receta del día · <b>Taller</b></span>
+              <span class="barra__carta">La carta</span>
+            </div>
+            <div class="b__cuerpo">
+              <div class="b__ficha">
+                <div>
+                  <div class="ficha">
+                    <p class="mono">lote 001 · en el horno</p>
+                    <h3>[EJEMPLO] La web de Commit&amp;Cafe</h3>
+                    <p>[EJEMPLO] La frase corta del proyecto.</p>
+                  </div>
+                  <div class="relato">
+                    <h4>
+                      Por qué lo hice <span class="tiza">(el grano)</span>
+                    </h4>
+                    <p>[EJEMPLO] El relato del proyecto, en texto normal.</p>
+                    <h4>Qué se rompió <span class="tiza">(se quemó)</span></h4>
+                    <p>[EJEMPLO] …</p>
+                  </div>
+                </div>
+                <aside class="cata">
+                  <span class="tiza">nota de cata</span>
+                  <dl>
+                    <dt>origen</dt>
+                    <dd>Astro + TypeScript + CSS</dd>
+                    <dt>tueste</dt>
+                    <dd>en el horno</dd>
+                    <dt>desde</dt>
+                    <dd>[EJEMPLO] nov 2026</dd>
+                    <dt>enlaces</dt>
+                    <dd>Repositorio · Demo</dd>
+                  </dl>
+                </aside>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="comparar">
+      <h2>En corto</h2>
+      <table>
+        <thead>
+          <tr>
+            <th></th>
+            <th>A · La barra</th>
+            <th>B · La cocina abierta</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Estudio</th>
+            <td>Columna con el 3D en cada página</td>
+            <td>Recorte pequeño (ilustración); 3D solo en la portada</td>
+          </tr>
+          <tr>
+            <th>Espacio para leer</th>
+            <td>Unos 7/12 del ancho</td>
+            <td>Todo el ancho (con texto a ~70 caracteres)</td>
+          </tr>
+          <tr>
+            <th>Peso por página</th>
+            <td>Igual que hoy</td>
+            <td>Menos (no se descarga Three.js fuera del inicio)</td>
+          </tr>
+          <tr>
+            <th>En ambas</th>
+            <td colspan="2">
+              Filas del log como comandas, aro del paso en la cabecera, filtros
+              como "mesas" (también por tema), ficha del proyecto como etiqueta
+              de bolsa, sin menú repetido.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </body>
+</html>

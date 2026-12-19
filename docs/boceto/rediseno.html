@@ -1,0 +1,1879 @@
+<!doctype html>
+<!--
+  Boceto del rediseño de Commit&Cafe — "La receta" (diciembre 2026).
+
+  Idea que guía toda la web: visitar Commit&Cafe es preparar un café.
+  Cada sección es un paso de la receta:
+    Paso 1 · Moler   → elegir el grano  = los temas (la carta)
+    Paso 2 · Filtrar → lo que va saliendo = el log (comandas en el riel)
+    Paso 3 · Servir  → el especial del día y lo tostado en casa = video y taller
+    Paso 4 · Probar  → la taza = contacto
+  Mientras bajas, la cafetera de la derecha gotea y la jarra se llena.
+
+  Reglas para pasarlo a Astro: sin style="…" en el HTML (CSP), solo
+  colores de los tokens, y todo el movimiento dentro de
+  @media (prefers-reduced-motion: no-preference).
+  [EJEMPLO] y [POR COMPLETAR] marcan textos que no son reales.
+
+  Ver: python -m http.server en la raíz del repo y abrir
+  /docs/boceto/rediseno.html (la escena 3D es estudio-3d.html?embed).
+-->
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Commit&amp;Cafe — boceto: la receta</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;800&family=Figtree:wght@400;600&family=JetBrains+Mono:wght@400;700&family=Caveat:wght@500;700&display=swap"
+    />
+    <style>
+      /* ---------- tokens (los de src/styles/tokens.css) ---------- */
+      :root {
+        --carbon: #1b1d1c;
+        --carbon-alto: #262928;
+        --crema: #f5e8d5;
+        --crema-apagada: #b8ae9e;
+        --crema-alta: #eadbc4;
+        --tinta-apagada: #5c5650;
+        --naranja: #e8913f;
+
+        --fondo: var(--carbon);
+        --superficie: var(--carbon-alto);
+        --texto: var(--crema);
+        --texto-suave: var(--crema-apagada);
+        --linea: color-mix(in srgb, var(--texto) 16%, transparent);
+
+        --f-titulo: "Outfit", system-ui, sans-serif;
+        --f-texto: "Figtree", system-ui, sans-serif;
+        --f-codigo: "JetBrains Mono", ui-monospace, monospace;
+        --f-tiza: "Caveat", cursive;
+
+        --suave: cubic-bezier(0.22, 1, 0.36, 1);
+        --pad: clamp(18px, 5vw, 72px);
+        --barra: 60px;
+        --lateral: 0px; /* espacio que ocupa la cafetera en escritorio */
+      }
+      @media (min-width: 1100px) {
+        :root {
+          --lateral: 120px;
+        }
+      }
+      .crema {
+        --fondo: var(--crema);
+        --superficie: var(--crema-alta);
+        --texto: var(--carbon);
+        --texto-suave: var(--tinta-apagada);
+        --linea: color-mix(in srgb, var(--carbon) 18%, transparent);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-padding-top: calc(var(--barra) + 12px);
+        @media (prefers-reduced-motion: no-preference) {
+          scroll-behavior: smooth;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--carbon);
+        color: var(--crema);
+        font: 400 1.0625rem/1.6 var(--f-texto);
+        overflow-x: clip;
+      }
+      a {
+        color: inherit;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 0;
+        cursor: pointer;
+      }
+      img,
+      svg,
+      iframe {
+        display: block;
+        max-width: 100%;
+      }
+      :focus-visible {
+        outline: 3px solid var(--naranja);
+        outline-offset: 3px;
+      }
+      .mono {
+        font: 400 0.75rem/1.4 var(--f-codigo);
+        letter-spacing: 0.04em;
+      }
+      .tiza {
+        font-family: var(--f-tiza);
+      }
+      .saltar {
+        position: fixed;
+        left: 12px;
+        top: -80px;
+        z-index: 300;
+        padding: 10px 14px;
+        border-radius: 8px;
+        background: var(--naranja);
+        color: var(--carbon);
+        font-weight: 600;
+      }
+      .saltar:focus {
+        top: 12px;
+      }
+      .marca {
+        display: inline-block;
+        background: currentColor;
+        mask: url("../../public/brand/monocromo.svg") center / contain no-repeat;
+      }
+      .contenido {
+        padding-right: var(--lateral);
+      }
+      .ancho {
+        max-width: 1240px;
+        margin-inline: auto;
+        padding-inline: var(--pad);
+      }
+
+      /* ---------- barra superior ---------- */
+      .barra {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 100;
+        height: var(--barra);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 0 var(--pad);
+        background: color-mix(in srgb, var(--carbon) 88%, transparent);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--linea);
+      }
+      .barra__logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        font: 700 1.05rem var(--f-titulo);
+      }
+      .barra__logo .marca {
+        width: 30px;
+        height: 30px;
+      }
+      .barra__paso {
+        margin: 0 auto;
+        color: var(--crema-apagada);
+      }
+      .barra__paso b {
+        color: var(--naranja);
+        font-weight: 700;
+      }
+      .boton-carta {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        padding: 0 16px;
+        border: 1px solid var(--linea);
+        border-radius: 8px;
+        font: 500 0.95rem var(--f-titulo);
+        transition:
+          background-color 0.25s,
+          color 0.25s;
+      }
+      .boton-carta:hover {
+        background: var(--crema);
+        color: var(--carbon);
+      }
+      @media (max-width: 640px) {
+        .barra__paso {
+          display: none;
+        }
+        .boton-carta {
+          margin-left: auto;
+        }
+      }
+
+      /* la carta (menú) en un <dialog> */
+      .carta {
+        width: min(440px, calc(100% - 32px));
+        padding: 36px 32px 28px;
+        border: 0;
+        border-radius: 4px;
+        background: var(--crema);
+        color: var(--carbon);
+        box-shadow: 0 30px 80px -20px #000;
+      }
+      .carta::backdrop {
+        background: color-mix(in srgb, var(--carbon) 70%, transparent);
+      }
+      .carta h2 {
+        margin: 0 0 4px;
+        text-align: center;
+        font: 800 2rem var(--f-titulo);
+      }
+      .carta > p {
+        margin: 0 0 24px;
+        text-align: center;
+        color: var(--tinta-apagada);
+      }
+      .carta ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .carta li a {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        padding: 10px 0;
+        text-decoration: none;
+        font: 500 1.2rem var(--f-titulo);
+      }
+      .carta li a::after {
+        /* puntitos de carta de restaurante, con el precio al final */
+        content: "";
+        order: 2;
+        flex: 1;
+        border-bottom: 2px dotted var(--tinta-apagada);
+        translate: 0 -5px;
+      }
+      .carta li a .mono {
+        order: 3;
+        color: var(--tinta-apagada);
+      }
+      .carta li a:hover {
+        color: var(--naranja);
+      }
+      .carta__cerrar {
+        display: block;
+        margin: 22px auto 0;
+        min-height: 44px;
+        padding: 0 18px;
+        border: 1px solid var(--carbon);
+        border-radius: 8px;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .carta[open] {
+          animation: desplegar 0.45s var(--suave);
+        }
+        @keyframes desplegar {
+          from {
+            opacity: 0;
+            translate: 0 24px;
+            rotate: -2deg;
+          }
+        }
+      }
+
+      /* ---------- la cafetera lateral (decorativa) ---------- */
+      .cafetera {
+        position: fixed;
+        right: 0;
+        top: var(--barra);
+        bottom: 0;
+        z-index: 50;
+        width: var(--lateral);
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        padding: 22px 0 24px;
+        border-left: 1px solid var(--linea);
+        background: var(--carbon);
+      }
+      @media (min-width: 1100px) {
+        .cafetera {
+          display: flex;
+        }
+      }
+      .cafetera__chorro {
+        position: relative;
+        flex: 1;
+        width: 2px;
+        margin: 4px 0;
+        background: repeating-linear-gradient(
+          to bottom,
+          var(--linea) 0 6px,
+          transparent 6px 12px
+        );
+      }
+      .cafetera__pasos {
+        position: absolute;
+        inset: 6% 0 6%;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .cafetera__pasos a {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        margin-left: -15px;
+        border-radius: 50%;
+        border: 2px solid var(--crema-apagada);
+        background: var(--carbon);
+        color: var(--crema-apagada);
+        text-decoration: none;
+        font: 700 0.75rem var(--f-codigo);
+        transition:
+          background-color 0.3s,
+          border-color 0.3s,
+          color 0.3s;
+      }
+      .cafetera__pasos a span {
+        position: absolute;
+        right: 40px;
+        white-space: nowrap;
+        font: 500 0.8rem var(--f-titulo);
+        color: var(--crema-apagada);
+        opacity: 0;
+        transition: opacity 0.25s;
+      }
+      .cafetera__pasos a:hover span,
+      .cafetera__pasos a:focus-visible span,
+      .cafetera__pasos a[aria-current="step"] span {
+        opacity: 1;
+      }
+      .cafetera__pasos a.hecho {
+        border-color: var(--naranja);
+        color: var(--naranja);
+      }
+      .cafetera__pasos a[aria-current="step"] {
+        background: var(--naranja);
+        border-color: var(--naranja);
+        color: var(--carbon);
+      }
+      .cafetera__pasos a[aria-current="step"] span {
+        color: var(--crema);
+      }
+      .gota {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        width: 7px;
+        height: 10px;
+        margin-left: -3.5px;
+        border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+        background: var(--naranja);
+        opacity: 0;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        @keyframes caer {
+          0% {
+            opacity: 1;
+            translate: 0 0;
+          }
+          90% {
+            opacity: 1;
+          }
+          100% {
+            opacity: 0;
+            translate: 0 var(--caida, 60vh);
+          }
+        }
+        .vertiendo .gota {
+          animation: caer 0.9s cubic-bezier(0.5, 0, 1, 1) infinite;
+        }
+        .vertiendo .gota:nth-child(2) {
+          animation-delay: 0.3s;
+        }
+        .vertiendo .gota:nth-child(3) {
+          animation-delay: 0.6s;
+        }
+      }
+      /* filtro V60 y taza de la marca (public/brand/filtro-v60.svg y taza.svg) */
+      @property --p {
+        syntax: "<number>";
+        inherits: true;
+        initial-value: 0;
+      }
+      .cafetera .trazo {
+        fill: none;
+        stroke: var(--crema);
+        stroke-width: 4;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      .cafetera .trazo--grueso {
+        stroke-width: 5;
+      }
+      .relleno-crema {
+        fill: var(--crema);
+      }
+      .relleno-naranja {
+        fill: var(--naranja);
+      }
+      .v60 {
+        width: 84px;
+        overflow: visible;
+      }
+      .v60__nervios {
+        stroke: var(--crema-apagada);
+        stroke-width: 2;
+        stroke-linecap: round;
+        opacity: 0.6;
+      }
+      /* el café del filtro baja mientras la taza se llena */
+      .v60__nivel {
+        fill: var(--naranja);
+        transform: translateY(calc(var(--p) * 44px));
+      }
+      .taza-marca {
+        width: 92px;
+        overflow: visible;
+      }
+      /* sube desde el fondo (y=118) hasta casi el borde (y=44) */
+      .taza-marca__nivel {
+        transform: translateY(calc(44px + (1 - var(--p)) * 74px));
+      }
+      .taza-marca__ola {
+        fill: var(--naranja);
+      }
+      .taza-marca__espuma {
+        fill: var(--crema-alta);
+      }
+      .taza-marca__amp {
+        fill: var(--crema);
+      }
+      /* donde el café cubre el &, el & se ve oscuro */
+      .taza-marca__amp--mojado {
+        fill: var(--carbon);
+      }
+      /* el vapor del logo aparece cuando la taza está llena */
+      .taza-marca__vapor {
+        fill: var(--crema-apagada);
+        opacity: clamp(0, (var(--p) - 0.94) * 16, 1);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        @supports (animation-timeline: scroll()) {
+          @keyframes llenar {
+            from {
+              --p: 0;
+            }
+            to {
+              --p: 1;
+            }
+          }
+          .cafetera {
+            animation: llenar auto linear both;
+            animation-timeline: scroll(root);
+          }
+        }
+        @keyframes ola {
+          from {
+            translate: -60px 0;
+          }
+          to {
+            translate: 0 0;
+          }
+        }
+        .vertiendo .taza-marca__ola {
+          animation: ola 1.1s linear infinite;
+        }
+        .taza-marca__vapor {
+          transition: opacity 0.4s;
+        }
+      }
+      .cafetera__ml {
+        margin-top: 10px;
+        color: var(--crema-apagada);
+      }
+
+      /* ---------- botones ---------- */
+      .boton {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 50px;
+        padding: 0 20px 0 16px;
+        border-radius: 10px;
+        background: var(--naranja);
+        color: var(--carbon);
+        text-decoration: none;
+        font: 700 1rem var(--f-titulo);
+        transition: translate 0.25s var(--suave);
+      }
+      .boton:hover {
+        translate: 0 -2px;
+      }
+      /* tacita que se llena al pasar el ratón */
+      .tacita {
+        position: relative;
+        width: 18px;
+        height: 16px;
+        border: 2px solid currentColor;
+        border-top: 0;
+        border-radius: 0 0 6px 6px;
+        overflow: hidden;
+      }
+      .tacita::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: currentColor;
+        transform-origin: bottom;
+        scale: 1 0.25;
+        transition: scale 0.4s var(--suave);
+      }
+      .boton:hover .tacita::after,
+      .boton:focus-visible .tacita::after {
+        scale: 1 1;
+      }
+      .boton--linea {
+        background: transparent;
+        color: var(--texto);
+        box-shadow: inset 0 0 0 1px var(--linea);
+      }
+
+      /* ---------- héroe: el estudio 3D ---------- */
+      .heroe {
+        position: relative;
+        min-height: 100svh;
+        display: grid;
+        align-items: end;
+        padding: calc(var(--barra) + 32px) 0 48px;
+        overflow: hidden;
+      }
+      .heroe__escena {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+      .heroe::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        background:
+          linear-gradient(to top, var(--carbon) 5%, transparent 55%),
+          linear-gradient(
+            to right,
+            color-mix(in srgb, var(--carbon) 85%, transparent),
+            transparent 60%
+          );
+      }
+      .heroe .ancho {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: end;
+        gap: 32px;
+        pointer-events: none;
+      }
+      .heroe a {
+        pointer-events: auto;
+      }
+      .heroe__pre {
+        margin: 0 0 6px;
+        color: var(--naranja);
+        font-size: 1.6rem;
+      }
+      .heroe h1 {
+        margin: 0;
+        font: 800 clamp(3rem, 9vw, 8.5rem) / 0.9 var(--f-titulo);
+        letter-spacing: -0.035em;
+      }
+      .heroe h1 span {
+        color: var(--naranja);
+        font-weight: 300;
+      }
+      .heroe__lead {
+        max-width: 31rem;
+        margin: 20px 0 28px;
+        font-size: 1.15rem;
+        color: var(--crema-apagada);
+      }
+      .heroe__acciones {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      /* la comanda que imprime la cafetería */
+      .comanda {
+        width: 270px;
+        padding: 26px 22px 30px;
+        background: var(--crema);
+        color: var(--carbon);
+        /* bordes de papel picado arriba y abajo */
+        mask:
+          radial-gradient(circle 6px at 50% 0, #0000 98%, #000) top / 16px 51%
+            repeat-x,
+          radial-gradient(circle 6px at 50% 100%, #0000 98%, #000) bottom / 16px
+            51% repeat-x;
+        rotate: 2deg;
+      }
+      .comanda__cab {
+        text-align: center;
+        border-bottom: 1px dashed var(--tinta-apagada);
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+      }
+      .comanda__cab strong {
+        display: block;
+        font: 800 1.15rem var(--f-titulo);
+      }
+      .comanda ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .comanda li {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 3px 0;
+        font: 400 0.8rem/1.4 var(--f-codigo);
+      }
+      .comanda__total {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px dashed var(--tinta-apagada);
+        font: 700 0.85rem var(--f-codigo);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        @keyframes imprimir {
+          from {
+            clip-path: inset(0 0 100% 0);
+            translate: 0 -30px;
+          }
+          to {
+            clip-path: inset(0 0 0 0);
+            translate: 0 0;
+          }
+        }
+        .comanda {
+          animation: imprimir 1.6s steps(14, end) 0.4s both;
+        }
+      }
+      @media (max-width: 860px) {
+        .heroe .ancho {
+          grid-template-columns: 1fr;
+        }
+        .comanda {
+          display: none;
+        }
+      }
+
+      /* ---------- pasos: estructura común ---------- */
+      .paso {
+        position: relative;
+        padding: clamp(80px, 11vw, 150px) 0;
+        background: var(--fondo);
+        color: var(--texto);
+      }
+      .paso__cab {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 6px 26px;
+        align-items: center;
+        margin-bottom: clamp(40px, 6vw, 70px);
+      }
+      /* el número del paso es la marca de una taza sobre la mesa */
+      .aro {
+        grid-row: span 2;
+        width: clamp(76px, 9vw, 112px);
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          transparent 58%,
+          color-mix(in srgb, var(--naranja) 70%, transparent) 60% 66%,
+          color-mix(in srgb, var(--naranja) 25%, transparent) 70%,
+          transparent 72%
+        );
+        font: 800 clamp(1.6rem, 2.6vw, 2.2rem) var(--f-titulo);
+        color: var(--naranja);
+        rotate: -12deg;
+      }
+      .crema .aro {
+        color: var(--carbon);
+      }
+      .paso__etiqueta {
+        align-self: end;
+        margin: 0;
+        color: var(--texto-suave);
+      }
+      .paso h2 {
+        align-self: start;
+        margin: 0;
+        font: 800 clamp(2.4rem, 5.5vw, 4.6rem) / 1 var(--f-titulo);
+        letter-spacing: -0.03em;
+      }
+      .paso h2 .tiza {
+        font-weight: 500;
+        color: var(--naranja);
+        letter-spacing: 0;
+        font-size: 0.8em;
+      }
+      .crema .paso h2 .tiza {
+        color: var(--tinta-apagada);
+      }
+      .paso__intro {
+        max-width: 40rem;
+        margin: -30px 0 48px;
+        color: var(--texto-suave);
+      }
+
+      /* aparecer al hacer scroll (solo mejora) */
+      @media (prefers-reduced-motion: no-preference) {
+        @supports ((animation-timeline: view()) and (animation-range: entry)) {
+          @keyframes asomar {
+            from {
+              opacity: 0;
+              translate: 0 40px;
+            }
+          }
+          .asoma {
+            animation: asomar auto var(--suave) backwards;
+            animation-timeline: view();
+            animation-range: entry 0% entry 60%;
+          }
+        }
+      }
+
+      /* ---------- paso 1: la carta de granos (temas) ---------- */
+      .granos {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border-top: 2px solid var(--carbon);
+      }
+      .grano {
+        position: relative;
+        display: grid;
+        grid-template-columns: 64px 1fr auto;
+        gap: 6px 28px;
+        align-items: center;
+        padding: 30px 8px;
+        border-bottom: 1px solid var(--linea);
+        transition: background-color 0.3s;
+      }
+      .grano:hover,
+      .grano:focus-within {
+        background: var(--crema-alta);
+      }
+      /* el grano de café, hecho con CSS */
+      .grano__icono {
+        grid-row: span 2;
+        width: 40px;
+        height: 54px;
+        justify-self: center;
+        border-radius: 50%;
+        background: var(--tueste, var(--carbon));
+        position: relative;
+        rotate: 25deg;
+        transition: rotate 0.6s var(--suave);
+      }
+      .grano__icono::after {
+        content: "";
+        position: absolute;
+        inset: 8px 50% 8px auto;
+        width: 3px;
+        border-radius: 3px;
+        background: var(--crema);
+        rotate: 8deg;
+      }
+      .grano:hover .grano__icono {
+        rotate: 205deg;
+      }
+      .grano:nth-child(2) {
+        --tueste: var(--tinta-apagada);
+      }
+      .grano:nth-child(3) {
+        --tueste: var(--naranja);
+      }
+      .grano h3 {
+        margin: 0;
+        font: 700 clamp(1.5rem, 2.6vw, 2.2rem) / 1.1 var(--f-titulo);
+      }
+      .grano h3 a {
+        text-decoration: none;
+      }
+      .grano h3 a::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+      .grano__notas {
+        margin: 0;
+        color: var(--tinta-apagada);
+      }
+      .grano__notas em {
+        font-family: var(--f-tiza);
+        font-size: 1.3rem;
+        font-style: normal;
+        color: var(--carbon);
+      }
+      .intensidad {
+        grid-column: 3;
+        grid-row: 1 / span 2;
+        display: grid;
+        justify-items: end;
+        gap: 6px;
+      }
+      .intensidad__puntos {
+        display: flex;
+        gap: 5px;
+      }
+      .intensidad__puntos i {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        border: 2px solid var(--carbon);
+        transition: background-color 0.2s;
+      }
+      .intensidad__puntos i.lleno {
+        background: var(--carbon);
+      }
+      .grano:hover .intensidad__puntos i.lleno {
+        background: var(--naranja);
+        border-color: var(--naranja);
+      }
+      .grano:hover .intensidad__puntos i:nth-child(2) {
+        transition-delay: 0.06s;
+      }
+      .grano:hover .intensidad__puntos i:nth-child(3) {
+        transition-delay: 0.12s;
+      }
+      .grano:hover .intensidad__puntos i:nth-child(4) {
+        transition-delay: 0.18s;
+      }
+      .grano:hover .intensidad__puntos i:nth-child(5) {
+        transition-delay: 0.24s;
+      }
+      .intensidad .mono {
+        color: var(--tinta-apagada);
+      }
+      @media (max-width: 640px) {
+        .grano {
+          grid-template-columns: 48px 1fr;
+        }
+        .intensidad {
+          grid-column: 2;
+          grid-row: auto;
+          justify-items: start;
+        }
+      }
+
+      /* ---------- paso 2: el riel de comandas (log) ---------- */
+      .riel {
+        position: relative;
+      }
+      .riel::before {
+        /* la barra metálica de donde cuelgan */
+        content: "";
+        position: absolute;
+        inset: 4px 0 auto;
+        height: 10px;
+        border-radius: 5px;
+        background: linear-gradient(var(--crema-apagada), var(--tinta-apagada));
+      }
+      .riel__lista {
+        display: flex;
+        gap: 22px;
+        margin: 0;
+        /* arriba deja sitio a las pinzas: overflow recorta también en vertical */
+        padding: 20px 4px 30px;
+        list-style: none;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-color: var(--naranja) transparent;
+      }
+      .ticket {
+        flex: 0 0 min(280px, 78vw);
+        scroll-snap-align: start;
+        position: relative;
+        padding: 26px 20px 22px;
+        background: var(--crema);
+        color: var(--carbon);
+        transform-origin: top center;
+        transition: rotate 0.5s var(--suave);
+      }
+      .ticket::before {
+        /* la pinza que lo sujeta */
+        content: "";
+        position: absolute;
+        top: -14px;
+        left: 50%;
+        width: 34px;
+        height: 18px;
+        margin-left: -17px;
+        border-radius: 4px;
+        background: var(--crema-apagada);
+        border: 2px solid var(--tinta-apagada);
+      }
+      .ticket:hover,
+      .ticket:focus-within {
+        rotate: -3deg;
+      }
+      .ticket:nth-child(even):hover,
+      .ticket:nth-child(even):focus-within {
+        rotate: 3deg;
+      }
+      .ticket__cab {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        padding-bottom: 8px;
+        border-bottom: 1px dashed var(--tinta-apagada);
+        color: var(--tinta-apagada);
+      }
+      .ticket__mesa {
+        margin: 10px 0 0;
+        color: var(--tinta-apagada);
+      }
+      .ticket h3 {
+        margin: 4px 0 8px;
+        font: 700 1.25rem/1.15 var(--f-titulo);
+      }
+      .ticket h3 a {
+        text-decoration: none;
+      }
+      .ticket h3 a::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+      .ticket p {
+        margin: 0;
+        font-size: 0.95rem;
+        color: var(--tinta-apagada);
+      }
+      .ticket__pie {
+        margin-top: 14px;
+        padding-top: 8px;
+        border-top: 1px dashed var(--tinta-apagada);
+        display: flex;
+        justify-content: space-between;
+      }
+      .ticket__tipo {
+        padding: 1px 8px;
+        border-radius: 4px;
+        background: var(--carbon);
+        color: var(--crema);
+      }
+      .ticket--nuevo .ticket__tipo {
+        background: var(--naranja);
+        color: var(--carbon);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        @supports ((animation-timeline: view()) and (animation-range: entry)) {
+          @keyframes colgar {
+            from {
+              opacity: 0;
+              translate: 0 -40px;
+              rotate: -8deg;
+            }
+          }
+          .ticket {
+            animation: colgar auto var(--suave) backwards;
+            animation-timeline: view(block);
+            animation-range: entry 10% entry 80%;
+          }
+        }
+      }
+      .riel__pie {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-top: 18px;
+        color: var(--crema-apagada);
+      }
+
+      /* ---------- paso 3: pizarra + bolsas (video y taller) ---------- */
+      .pizarra {
+        position: relative;
+        padding: clamp(22px, 4vw, 44px);
+        border: 12px solid var(--tinta-apagada);
+        border-radius: 6px;
+        background: var(--carbon-alto);
+        color: var(--crema);
+        box-shadow: inset 0 0 60px #0007;
+      }
+      .pizarra__titulo {
+        margin: 0 0 18px;
+        font: 700 clamp(2.2rem, 4.5vw, 3.6rem) / 1 var(--f-tiza);
+        color: var(--crema);
+      }
+      .pizarra__titulo span {
+        color: var(--naranja);
+      }
+      .pizarra__video {
+        aspect-ratio: 16 / 9;
+        display: grid;
+        place-items: center;
+        border: 2px dashed var(--crema-apagada);
+        border-radius: 4px;
+        text-align: center;
+        color: var(--crema-apagada);
+        padding: 16px;
+      }
+      .pizarra__video .tiza {
+        display: block;
+        font-size: 1.6rem;
+        color: var(--crema);
+      }
+      .subtitulo {
+        margin: clamp(60px, 8vw, 100px) 0 8px;
+        font: 800 clamp(1.8rem, 3.4vw, 2.6rem) var(--f-titulo);
+        letter-spacing: -0.02em;
+      }
+      .subtitulo + p {
+        margin: 0 0 40px;
+        color: var(--tinta-apagada);
+      }
+      .bolsas {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: clamp(24px, 3vw, 40px);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .bolsa {
+        position: relative;
+        min-height: 330px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 46px 18px 26px;
+        background: var(--carbon);
+        color: var(--crema);
+        /* cierre dentado arriba, como una bolsa de café */
+        clip-path: polygon(
+          0 14px,
+          5% 0,
+          10% 14px,
+          15% 0,
+          20% 14px,
+          25% 0,
+          30% 14px,
+          35% 0,
+          40% 14px,
+          45% 0,
+          50% 14px,
+          55% 0,
+          60% 14px,
+          65% 0,
+          70% 14px,
+          75% 0,
+          80% 14px,
+          85% 0,
+          90% 14px,
+          95% 0,
+          100% 14px,
+          100% 100%,
+          0 100%
+        );
+        transition: translate 0.4s var(--suave);
+      }
+      .bolsa:nth-child(2) {
+        background: var(--tinta-apagada);
+      }
+      .bolsa:hover,
+      .bolsa:focus-within {
+        translate: 0 -10px;
+      }
+      .etiqueta {
+        width: 100%;
+        padding: 18px 14px;
+        border-radius: 50% / 18%;
+        background: var(--crema);
+        color: var(--carbon);
+        text-align: center;
+        transition: rotate 0.4s var(--suave);
+      }
+      .bolsa:hover .etiqueta {
+        rotate: -3deg;
+      }
+      .etiqueta .marca {
+        width: 34px;
+        height: 34px;
+        color: var(--carbon);
+      }
+      .etiqueta h4 {
+        margin: 8px 0 4px;
+        font: 800 1.2rem/1.1 var(--f-titulo);
+      }
+      .etiqueta h4 a {
+        text-decoration: none;
+      }
+      .etiqueta h4 a::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+      .etiqueta dl {
+        margin: 10px 0 0;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 2px 8px;
+        text-align: left;
+        font: 400 0.72rem var(--f-codigo);
+      }
+      .etiqueta dt {
+        color: var(--tinta-apagada);
+      }
+      .etiqueta dd {
+        margin: 0;
+      }
+      .bolsa__peso {
+        margin-top: 16px;
+        color: var(--crema-apagada);
+      }
+      .bolsa--vacia {
+        background: transparent;
+        border: 2px dashed var(--tinta-apagada);
+        clip-path: none;
+        color: var(--tinta-apagada);
+        text-align: center;
+      }
+      .bolsa--vacia .tiza {
+        font-size: 1.7rem;
+        line-height: 1.1;
+      }
+
+      /* ---------- paso 4: la taza (contacto) ---------- */
+      .probar {
+        text-align: center;
+      }
+      .platillo {
+        position: relative;
+        width: min(620px, 92vw);
+        aspect-ratio: 1;
+        margin: 0 auto;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          var(--carbon-alto) 64%,
+          var(--carbon) 65% 67%,
+          var(--carbon-alto) 68%
+        );
+      }
+      .taza {
+        position: relative;
+        width: 74%;
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--crema);
+        box-shadow: 0 24px 50px -20px #000;
+      }
+      .taza::after {
+        /* asa vista desde arriba */
+        content: "";
+        position: absolute;
+        right: -15%;
+        top: 50%;
+        width: 18%;
+        height: 14%;
+        margin-top: -7%;
+        border-radius: 0 40px 40px 0;
+        background: var(--crema);
+        z-index: -1;
+      }
+      .taza__cafe {
+        position: absolute;
+        inset: 7%;
+        border-radius: 50%;
+        /* café oscuro con un anillo de crema (espuma) en el borde */
+        background: radial-gradient(
+          circle,
+          var(--carbon) 0 58%,
+          color-mix(in srgb, var(--naranja) 45%, var(--carbon)) 86%,
+          color-mix(in srgb, var(--naranja) 70%, var(--carbon)) 100%
+        );
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        @supports ((animation-timeline: view()) and (animation-range: entry)) {
+          @keyframes servir {
+            from {
+              scale: 0.15;
+              opacity: 0.4;
+            }
+          }
+          .taza__cafe {
+            animation: servir auto linear both;
+            animation-timeline: view();
+            animation-range: entry 20% cover 45%;
+          }
+        }
+      }
+      .taza__texto {
+        position: relative;
+        z-index: 1;
+        padding: 0 14%;
+      }
+      .taza__texto h2 {
+        margin: 0;
+        font: 800 clamp(2.2rem, 6vw, 4.2rem) / 1 var(--f-titulo);
+        letter-spacing: -0.03em;
+        color: var(--crema);
+      }
+      .taza__texto p {
+        margin: 10px 0 22px;
+        color: var(--crema-alta);
+      }
+      @media (max-width: 600px) {
+        .platillo {
+          width: 100%;
+        }
+        .taza {
+          width: 88%;
+        }
+        .taza__texto {
+          padding: 0 12%;
+        }
+        .taza__texto h2 {
+          font-size: 1.6rem;
+        }
+        .taza__texto p {
+          margin: 6px 0 14px;
+          font-size: 0.85rem;
+        }
+      }
+      .redes {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px 26px;
+        margin: 44px 0 0;
+        padding: 0;
+        list-style: none;
+        font: 500 1.05rem var(--f-titulo);
+      }
+      .redes a {
+        text-decoration-color: var(--naranja);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 6px;
+      }
+      .pie {
+        padding: 28px var(--pad);
+        padding-right: calc(var(--pad) + var(--lateral));
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        border-top: 1px solid var(--linea);
+        color: var(--crema-apagada);
+      }
+
+      .aviso-boceto {
+        position: fixed;
+        left: 12px;
+        bottom: 12px;
+        z-index: 120;
+        margin: 0;
+        padding: 5px 10px;
+        border-radius: 6px;
+        background: var(--crema);
+        color: var(--carbon);
+      }
+    </style>
+  </head>
+  <body>
+    <a class="saltar" href="#paso-1">Saltar al contenido</a>
+
+    <header class="barra">
+      <a class="barra__logo" href="#inicio">
+        <span class="marca" aria-hidden="true"></span>
+        <span>Commit&amp;Cafe</span>
+      </a>
+      <p class="barra__paso mono" aria-live="polite">
+        Receta del día · <b class="js-paso">Recién llegado</b>
+      </p>
+      <button
+        class="boton-carta"
+        type="button"
+        aria-haspopup="dialog"
+        aria-controls="carta"
+      >
+        La carta
+      </button>
+    </header>
+
+    <dialog class="carta" id="carta" aria-labelledby="t-carta" closedby="any">
+      <h2 id="t-carta">La carta</h2>
+      <p class="tiza">una receta en cuatro pasos</p>
+      <ol>
+        <li>
+          <a href="#paso-1">Moler: los temas<span class="mono">01</span></a>
+        </li>
+        <li>
+          <a href="#paso-2">Filtrar: el log<span class="mono">02</span></a>
+        </li>
+        <li>
+          <a href="#paso-3"
+            >Servir: video y taller<span class="mono">03</span></a
+          >
+        </li>
+        <li>
+          <a href="#paso-4">Probar: ¿un café?<span class="mono">04</span></a>
+        </li>
+      </ol>
+      <button class="carta__cerrar" type="button">Cerrar la carta</button>
+    </dialog>
+
+    <!-- la cafetera: avanza mientras bajas (los enlaces también navegan) -->
+    <nav class="cafetera" aria-label="Pasos de la receta">
+      <svg class="v60" viewBox="0 0 120 80" aria-hidden="true">
+        <defs>
+          <clipPath id="v60-cono">
+            <path d="M16 12 H104 L70 60 H50 Z" />
+          </clipPath>
+        </defs>
+        <g clip-path="url(#v60-cono)">
+          <rect class="v60__nivel" x="0" y="16" width="120" height="60" />
+        </g>
+        <g class="v60__nervios">
+          <path d="M42 16 L55 54" />
+          <path d="M60 16 V56" />
+          <path d="M78 16 L65 54" />
+        </g>
+        <path class="trazo" d="M16 12 H104 L70 60 H50 Z" />
+        <rect
+          class="relleno-crema"
+          x="8"
+          y="6"
+          width="104"
+          height="7"
+          rx="3.5"
+        />
+        <rect
+          class="relleno-naranja"
+          x="40"
+          y="62"
+          width="40"
+          height="7"
+          rx="3.5"
+        />
+      </svg>
+      <div class="cafetera__chorro">
+        <span class="gota" aria-hidden="true"></span>
+        <span class="gota" aria-hidden="true"></span>
+        <span class="gota" aria-hidden="true"></span>
+        <ol class="cafetera__pasos">
+          <li>
+            <a href="#paso-1">1<span>Moler</span></a>
+          </li>
+          <li>
+            <a href="#paso-2">2<span>Filtrar</span></a>
+          </li>
+          <li>
+            <a href="#paso-3">3<span>Servir</span></a>
+          </li>
+          <li>
+            <a href="#paso-4">4<span>Probar</span></a>
+          </li>
+        </ol>
+      </div>
+      <svg class="taza-marca" viewBox="0 0 120 130" aria-hidden="true">
+        <defs>
+          <symbol id="marca-amp" viewBox="0 0 1024 1024" overflow="visible">
+            <path
+              d="M475.62,358.38 L468.38,365.88 L466.62,368.38 L464.62,370.62 L464.38,371.38 L460.62,376.62 L458.38,380.38 L457.62,382.12 L457.12,382.62 L457.12,383.12 L456.62,383.62 L456.12,385.12 L455.62,385.62 L455.12,387.12 L454.12,388.62 L454.12,389.38 L452.38,392.88 L452.38,393.62 L451.62,394.88 L451.62,395.62 L450.38,398.38 L450.38,399.38 L449.38,401.38 L449.38,402.38 L448.38,404.88 L448.38,406.12 L447.38,408.62 L447.38,410.12 L446.62,412.62 L446.38,415.88 L446.12,416.12 L446.12,417.38 L445.62,419.12 L445.62,420.88 L445.38,421.12 L445.12,426.38 L444.62,428.12 L444.62,439.12 L444.88,439.38 L444.88,441.12 L445.12,441.38 L445.38,448.38 L445.62,448.62 L445.62,450.38 L445.88,450.62 L445.88,452.12 L446.38,453.88 L446.62,458.12 L447.38,460.38 L447.38,462.12 L448.38,464.88 L448.62,467.12 L449.38,468.62 L449.62,470.62 L450.38,472.38 L450.62,474.38 L452.62,480.38 L453.12,480.88 L453.38,482.12 L454.38,483.88 L454.62,485.12 L455.12,485.62 L455.38,486.88 L456.88,489.88 L457.38,491.62 L458.12,492.62 L458.12,493.12 L459.12,494.62 L462.38,501.12 L463.12,501.88 L463.38,502.88 L466.38,507.88 L467.12,508.62 L467.38,509.38 L471.12,514.62 L471.88,516.12 L481.12,528.38 L487.38,535.62 L487.62,536.38 L486.88,537.12 L483.38,538.88 L482.88,538.88 L479.12,541.12 L478.62,541.12 L478.12,541.62 L467.62,546.88 L465.38,548.38 L464.88,548.38 L459.38,551.88 L458.88,551.88 L457.12,553.12 L455.88,553.62 L447.12,559.62 L445.62,560.38 L442.38,562.88 L441.62,563.12 L438.38,565.88 L434.88,568.38 L433.12,570.12 L429.62,572.62 L426.88,575.38 L424.62,577.12 L413.62,588.38 L412.88,588.88 L403.38,600.62 L403.12,601.38 L401.62,603.12 L398.12,608.38 L397.88,609.12 L397.12,609.88 L396.62,611.12 L394.88,613.62 L393.38,616.62 L391.88,618.88 L391.88,619.38 L389.62,623.62 L389.62,624.12 L388.62,625.62 L388.12,627.12 L386.88,629.38 L386.88,629.88 L385.88,631.62 L385.88,632.38 L384.62,634.62 L383.88,637.12 L382.88,639.12 L382.12,642.38 L381.38,643.88 L381.38,644.88 L380.38,647.12 L380.12,649.12 L379.38,650.88 L379.38,652.12 L378.38,655.12 L378.12,658.12 L377.88,658.38 L377.62,660.38 L377.38,660.62 L377.38,661.88 L377.12,662.12 L377.12,663.62 L376.88,663.88 L376.88,665.38 L376.62,665.62 L376.62,667.12 L376.38,667.38 L376.12,673.12 L375.88,673.38 L375.62,677.62 L375.38,677.88 L375.38,681.62 L375.12,681.88 L375.12,682.62 L375.38,682.88 L375.38,691.38 L375.62,691.62 L375.62,695.62 L375.88,695.88 L375.88,698.62 L376.12,698.88 L376.38,705.12 L376.88,706.62 L377.38,711.62 L378.12,714.12 L378.12,715.62 L379.12,718.88 L379.38,721.38 L379.88,722.12 L380.12,724.38 L380.88,725.88 L381.12,727.88 L382.12,729.88 L382.12,730.88 L383.12,733.12 L383.62,735.12 L384.12,735.88 L384.38,737.12 L390.62,750.38 L394.38,756.62 L396.12,758.88 L396.62,760.12 L398.88,763.12 L399.12,763.88 L406.62,773.12 L416.62,783.38 L422.62,788.62 L432.88,796.62 L435.12,797.88 L435.88,798.62 L440.88,801.88 L444.62,803.88 L446.62,805.38 L448.38,806.12 L448.88,806.62 L449.88,806.88 L454.88,809.88 L455.38,809.88 L460.62,812.62 L461.12,812.62 L462.62,813.62 L464.12,813.88 L465.12,814.62 L466.38,814.88 L467.62,815.62 L469.38,816.12 L470.62,816.88 L472.12,817.12 L474.12,818.12 L476.38,818.62 L477.88,819.38 L479.38,819.62 L480.12,820.12 L483.12,821.12 L484.12,821.12 L487.38,822.38 L488.38,822.38 L490.38,823.38 L492.62,823.62 L494.38,824.38 L496.88,824.62 L498.88,825.38 L501.12,825.62 L502.38,826.12 L503.38,826.12 L504.62,826.62 L505.88,826.62 L506.12,826.88 L507.12,826.88 L507.38,827.12 L508.38,827.12 L509.88,827.62 L511.62,827.62 L511.88,827.88 L513.12,827.88 L513.38,828.12 L516.12,828.38 L516.38,828.62 L518.62,828.62 L518.88,828.88 L521.88,829.12 L522.12,829.38 L527.12,829.62 L527.38,829.88 L529.12,829.88 L529.38,830.12 L533.12,830.38 L533.38,830.62 L537.12,830.62 L537.38,830.88 L541.12,830.88 L541.38,831.12 L546.62,831.12 L546.88,831.38 L560.62,831.38 L560.88,831.12 L572.38,830.62 L572.62,830.38 L575.12,830.38 L575.38,830.12 L577.62,830.12 L577.88,829.88 L579.88,829.88 L580.12,829.62 L582.88,829.62 L583.12,829.38 L584.38,829.38 L586.12,828.88 L591.88,828.38 L593.38,827.88 L596.38,827.62 L596.62,827.38 L599.12,827.12 L600.62,826.62 L603.38,826.38 L604.38,825.88 L606.88,825.62 L608.62,824.88 L610.62,824.62 L613.38,823.62 L614.38,823.62 L614.62,823.38 L621.38,821.88 L622.38,821.38 L624.12,821.12 L625.12,820.62 L625.88,820.62 L626.62,820.12 L628.12,819.88 L629.62,819.12 L633.38,818.12 L634.62,817.38 L635.38,817.38 L636.88,816.62 L638.38,816.38 L639.12,815.88 L640.38,815.62 L641.12,815.12 L641.62,815.12 L642.38,814.62 L642.88,814.62 L643.62,814.12 L650.38,811.62 L650.88,811.12 L651.38,811.12 L652.62,810.38 L654.88,809.62 L655.88,808.88 L656.38,808.88 L664.62,804.62 L666.12,804.12 L666.62,803.62 L667.12,803.62 L667.62,803.12 L671.38,801.38 L671.88,800.88 L672.38,800.88 L675.88,798.62 L680.38,796.38 L681.62,795.38 L687.38,792.12 L688.88,790.88 L691.38,789.62 L705.38,780.38 L710.88,776.12 L714.38,773.88 L714.88,773.88 L715.62,774.38 L719.62,778.12 L722.12,781.12 L735.62,794.62 L737.88,797.38 L738.12,797.38 L747.62,807.38 L748.12,807.62 L752.88,812.88 L756.38,814.62 L757.62,814.62 L757.88,814.88 L879.38,814.88 L881.12,813.88 L882.38,812.12 L882.62,809.62 L880.38,805.88 L876.88,802.12 L874.38,798.88 L871.88,796.38 L870.88,794.88 L860.88,784.12 L855.62,777.88 L849.12,771.12 L847.62,769.12 L839.12,759.62 L838.62,759.38 L825.88,745.12 L819.38,738.38 L817.12,735.62 L809.88,727.88 L808.12,725.62 L800.62,718.12 L797.62,714.62 L793.38,710.12 L790.38,707.38 L787.38,703.88 L787.38,703.12 L792.38,696.88 L793.62,694.88 L795.38,693.12 L798.88,687.88 L801.38,684.88 L802.62,682.88 L803.88,681.62 L805.88,678.38 L806.88,677.38 L808.12,675.12 L809.62,673.38 L811.62,670.12 L813.12,668.38 L813.38,667.62 L815.62,664.62 L815.88,663.88 L818.88,659.62 L819.38,658.38 L820.62,656.88 L821.88,654.38 L823.38,652.38 L824.12,650.62 L825.88,648.38 L825.88,647.88 L828.38,644.12 L828.38,643.62 L830.62,640.38 L834.12,633.62 L835.38,631.88 L836.38,629.62 L837.38,628.38 L838.12,626.62 L839.62,624.38 L839.62,623.88 L840.38,622.38 L841.38,621.12 L846.12,611.62 L846.62,611.12 L847.12,609.62 L848.12,608.12 L848.12,607.62 L848.62,607.12 L850.12,603.88 L850.62,603.38 L850.62,602.88 L851.88,600.88 L851.88,600.38 L853.12,598.12 L853.12,597.62 L853.62,597.12 L854.12,595.62 L857.62,588.88 L857.62,588.38 L859.88,584.12 L859.88,583.62 L860.38,583.12 L860.38,582.62 L864.88,573.38 L865.88,570.62 L867.62,567.38 L867.88,566.12 L870.38,560.88 L870.38,557.38 L869.62,555.88 L868.12,554.38 L866.88,553.88 L865.62,553.88 L865.38,553.62 L759.12,553.62 L758.88,553.88 L757.62,553.88 L756.38,554.62 L755.88,554.62 L754.62,555.38 L752.62,557.38 L751.88,558.88 L751.88,559.62 L750.88,561.88 L750.88,562.62 L749.62,565.12 L749.38,566.38 L748.62,567.38 L748.62,567.88 L747.62,569.62 L747.62,570.12 L746.62,571.88 L746.62,572.38 L743.62,578.62 L743.62,579.12 L743.12,579.62 L743.12,580.12 L742.12,581.62 L739.12,587.62 L739.12,588.12 L738.62,588.62 L736.38,593.38 L735.88,593.88 L735.88,594.38 L735.38,594.88 L734.88,596.38 L733.88,597.62 L732.38,600.88 L730.62,603.62 L730.62,604.12 L729.38,605.88 L729.38,606.38 L725.38,612.62 L725.12,613.38 L723.62,615.38 L721.38,619.38 L720.62,620.12 L718.38,623.88 L714.12,629.62 L713.38,629.62 L698.38,614.12 L681.38,597.12 L668.38,583.62 L667.88,583.38 L650.38,565.38 L649.62,564.12 L649.88,562.62 L651.12,561.38 L657.88,556.62 L665.88,550.38 L668.12,549.12 L670.88,546.62 L673.88,544.62 L680.62,539.12 L681.62,538.62 L683.38,537.12 L683.62,536.62 L689.12,532.38 L695.12,526.88 L698.88,523.88 L705.38,517.62 L715.62,507.12 L725.62,495.38 L730.88,487.88 L734.38,483.38 L734.62,482.62 L737.12,479.12 L738.38,476.62 L741.12,472.38 L743.38,467.88 L743.88,467.38 L743.88,466.88 L744.38,466.38 L744.38,465.88 L744.88,465.38 L744.88,464.88 L745.38,464.38 L745.88,462.88 L746.38,462.38 L746.38,461.88 L746.88,461.38 L747.38,459.62 L748.62,457.38 L749.12,455.62 L750.38,453.12 L750.38,452.38 L751.12,451.12 L751.62,449.12 L752.38,447.62 L752.62,446.12 L753.12,445.38 L753.38,443.38 L754.38,441.12 L754.38,439.88 L755.12,438.38 L755.38,436.38 L755.62,436.12 L755.62,434.88 L756.38,432.62 L756.62,429.38 L757.12,428.12 L757.12,426.38 L757.38,426.12 L757.62,420.62 L757.88,420.38 L758.12,416.62 L758.38,416.38 L758.38,404.62 L758.12,404.38 L758.12,402.12 L757.88,401.88 L757.38,395.38 L757.12,395.12 L756.88,392.38 L756.38,391.12 L756.12,388.62 L755.12,385.38 L755.12,384.38 L754.62,383.62 L754.38,381.62 L753.62,380.12 L752.62,376.62 L750.12,371.38 L750.12,370.88 L749.62,370.38 L749.62,369.88 L747.62,366.88 L747.12,365.62 L743.38,360.38 L740.38,356.88 L736.88,353.62 L733.12,350.62 L731.62,349.88 L728.88,347.88 L722.38,344.62 L720.62,344.12 L717.62,342.62 L716.12,342.38 L714.12,341.38 L712.62,341.12 L710.12,340.12 L709.38,340.12 L706.62,339.12 L705.62,339.12 L703.62,338.38 L702.88,338.38 L697.62,336.88 L695.38,336.62 L694.12,336.12 L691.38,335.88 L688.88,335.12 L685.62,334.88 L684.12,334.38 L679.12,333.88 L678.88,333.62 L676.12,333.38 L675.88,333.12 L673.88,333.12 L673.62,332.88 L671.88,332.88 L671.62,332.62 L670.12,332.62 L669.88,332.38 L668.38,332.38 L668.12,332.12 L665.88,332.12 L665.62,331.88 L663.88,331.88 L663.62,331.62 L658.88,331.38 L658.62,331.12 L655.88,331.12 L655.62,330.88 L648.12,330.62 L647.88,330.38 L644.62,330.38 L644.38,330.12 L639.88,330.12 L639.62,329.88 L635.88,329.88 L635.62,329.62 L623.12,329.38 L622.88,329.12 L594.88,329.12 L594.62,329.38 L585.12,329.62 L584.88,329.88 L581.38,329.88 L581.12,330.12 L578.12,330.12 L577.88,330.38 L571.12,330.62 L570.88,330.88 L568.38,330.88 L568.12,331.12 L564.62,331.12 L564.38,331.38 L561.88,331.38 L561.62,331.62 L559.62,331.62 L559.38,331.88 L554.12,332.12 L553.88,332.38 L552.12,332.38 L550.38,332.88 L548.62,332.88 L548.38,333.12 L546.62,333.12 L546.38,333.38 L544.88,333.38 L544.62,333.62 L543.12,333.62 L542.88,333.88 L541.38,333.88 L541.12,334.12 L537.62,334.38 L537.38,334.62 L531.62,335.38 L531.38,335.62 L528.88,335.88 L528.62,336.12 L527.12,336.12 L524.62,336.88 L522.12,337.12 L519.12,338.12 L517.88,338.12 L514.88,339.12 L513.62,339.12 L504.88,341.62 L503.62,342.38 L502.12,342.62 L501.38,343.12 L499.38,343.62 L498.12,344.38 L495.62,345.12 L491.62,347.12 L489.88,348.38 L485.62,350.62 L483.38,352.38 L482.62,352.62Z M491.38,664.38 L491.88,663.62 L492.12,661.88 L493.12,659.88 L493.62,657.88 L494.12,657.38 L494.12,656.88 L495.88,653.38 L495.88,652.88 L498.12,649.12 L498.12,648.62 L499.62,646.12 L500.38,645.38 L501.88,642.62 L508.38,634.62 L518.12,625.12 L520.88,622.88 L525.62,619.88 L526.62,618.88 L537.62,611.88 L538.12,611.88 L540.88,610.12 L544.38,608.62 L545.62,607.62 L548.88,605.88 L549.88,605.88 L562.62,618.88 L568.62,625.38 L568.88,625.38 L582.62,639.38 L585.12,642.38 L585.62,642.62 L608.38,666.38 L643.62,701.88 L643.88,702.62 L643.12,703.62 L641.88,704.38 L640.88,705.38 L634.38,710.12 L633.62,710.38 L631.88,711.88 L618.12,720.12 L614.12,722.12 L611.38,723.12 L608.12,724.88 L607.62,724.88 L607.12,725.38 L606.62,725.38 L604.38,726.62 L603.62,726.62 L602.38,727.38 L601.12,727.62 L598.38,728.88 L597.62,728.88 L596.12,729.62 L594.62,729.88 L592.38,730.88 L589.62,731.38 L588.62,731.88 L587.62,731.88 L584.62,732.88 L582.62,733.12 L581.62,733.62 L578.88,733.88 L577.38,734.38 L575.88,734.38 L575.62,734.62 L572.62,734.88 L570.88,735.38 L568.38,735.38 L568.12,735.62 L565.88,735.62 L565.62,735.88 L562.62,735.88 L562.38,736.12 L551.38,736.12 L551.12,735.88 L547.38,735.88 L547.12,735.62 L542.38,735.38 L542.12,735.12 L540.62,735.12 L539.38,734.62 L534.62,733.88 L533.88,733.38 L530.62,732.88 L521.88,729.88 L521.38,729.38 L520.88,729.38 L520.38,728.88 L518.88,728.38 L518.38,727.88 L516.62,727.12 L516.12,726.62 L515.12,726.38 L512.62,724.62 L511.88,724.38 L506.62,720.38 L501.38,715.12 L496.62,708.38 L495.88,706.62 L494.38,704.38 L493.88,702.62 L493.38,702.12 L493.38,701.62 L492.62,700.38 L491.38,696.62 L491.38,695.62 L491.12,695.38 L491.12,694.62 L490.38,692.38 L490.38,690.88 L490.12,690.62 L490.12,688.38 L489.88,688.12 L489.62,683.38 L489.38,683.12 L489.38,678.12 L489.62,677.88 L489.62,675.38 L489.88,675.12 L489.88,673.62 L490.12,673.38 L490.12,671.12 L490.38,670.88 L490.62,668.12 L491.12,667.12Z M634.12,434.38 L638.62,438.62 L641.12,443.12 L641.12,444.12 L641.88,445.62 L641.88,446.62 L642.38,448.12 L642.38,453.62 L641.88,454.62 L641.88,455.62 L640.88,458.62 L640.88,459.38 L640.12,460.62 L640.12,461.38 L638.62,464.38 L638.12,464.88 L638.12,465.38 L635.88,469.12 L631.62,474.62 L627.12,479.12 L620.38,485.12 L610.12,492.62 L607.88,493.88 L602.88,497.38 L601.62,497.88 L599.12,499.62 L597.38,500.38 L596.62,501.12 L595.38,501.62 L594.88,502.12 L593.38,502.62 L592.38,503.62 L591.62,503.62 L578.38,490.38 L568.38,479.62 L562.12,471.88 L559.38,467.38 L556.62,461.88 L556.38,460.38 L555.62,458.88 L555.38,456.12 L554.88,454.62 L554.88,452.62 L554.62,452.38 L554.62,449.12 L554.88,448.88 L554.88,447.88 L555.38,446.88 L555.62,444.62 L556.88,442.38 L556.88,441.88 L558.62,439.12 L561.12,436.38 L564.12,433.88 L567.62,431.62 L571.62,429.88 L574.38,429.38 L576.12,428.62 L579.38,428.12 L580.38,427.62 L582.62,427.38 L582.88,427.12 L587.12,426.88 L588.62,426.38 L594.62,426.12 L594.88,425.88 L609.38,426.38 L609.62,426.62 L613.38,426.88 L614.88,427.38 L618.38,427.62 L619.38,428.12 L621.38,428.38 L622.88,429.12 L625.12,429.62 L627.62,430.88 L628.38,430.88Z M513.62,371.12 L514.88,368.12 L516.62,365.88 L519.12,363.62 L523.62,360.62 L528.38,358.38 L532.12,357.12 L532.88,356.62 L534.38,356.38 L535.12,355.88 L536.62,355.62 L540.12,354.38 L542.88,353.88 L543.88,353.38 L546.12,353.12 L548.38,352.38 L549.38,352.38 L550.62,351.88 L553.12,351.62 L553.38,351.38 L554.38,351.38 L555.88,350.88 L557.62,350.88 L559.12,350.38 L560.38,350.38 L560.62,350.12 L564.12,349.88 L564.38,349.62 L569.38,349.12 L569.62,348.88 L572.12,348.88 L572.38,348.62 L578.88,348.12 L579.12,347.88 L582.12,347.88 L582.38,347.62 L587.12,347.38 L587.38,347.12 L590.62,347.12 L590.88,346.88 L595.62,346.88 L595.88,346.62 L614.38,346.38 L614.62,346.62 L625.38,346.62 L625.62,346.88 L636.38,347.12 L636.62,347.38 L639.88,347.38 L640.12,347.62 L641.88,347.62 L642.12,347.88 L644.88,347.88 L645.12,348.12 L647.12,348.12 L647.38,348.38 L650.12,348.38 L650.38,348.62 L654.62,348.88 L654.88,349.12 L656.38,349.12 L656.62,349.38 L662.12,349.88 L663.38,350.38 L668.38,351.12 L669.38,351.62 L670.38,351.62 L674.88,352.88 L676.12,352.88 L679.12,353.88 L680.12,353.88 L692.12,357.88 L696.12,359.88 L700.88,362.88 L703.38,364.88 L706.12,368.12 L707.38,371.12 L707.62,373.12 L707.38,373.38 L707.38,374.88 L705.12,378.88 L702.12,381.88 L698.12,384.62 L693.88,386.88 L693.38,386.88 L691.62,387.88 L688.88,388.62 L687.12,389.62 L685.62,389.88 L684.12,390.62 L680.88,391.38 L678.38,392.38 L677.12,392.38 L674.62,393.38 L673.12,393.38 L671.38,394.12 L667.88,394.62 L666.88,395.12 L662.62,395.62 L662.38,395.88 L658.38,396.38 L658.12,396.62 L656.38,396.62 L654.88,397.12 L650.62,397.38 L650.38,397.62 L647.62,397.62 L647.38,397.88 L643.38,398.12 L643.12,398.38 L640.38,398.38 L640.12,398.62 L638.38,398.62 L638.12,398.88 L630.88,399.12 L630.62,399.38 L625.62,399.38 L625.38,399.62 L620.12,399.62 L619.88,399.88 L600.12,399.88 L599.88,399.62 L595.12,399.62 L594.88,399.38 L584.88,399.12 L584.62,398.88 L582.38,398.88 L582.12,398.62 L580.62,398.62 L580.38,398.38 L577.38,398.38 L577.12,398.12 L571.88,397.62 L571.62,397.38 L566.88,397.12 L566.62,396.88 L563.62,396.62 L563.38,396.38 L561.38,396.38 L561.12,396.12 L559.88,396.12 L557.38,395.38 L554.38,395.12 L553.38,394.62 L549.88,394.12 L547.88,393.38 L545.38,393.12 L544.38,392.62 L541.38,392.12 L539.88,391.38 L538.12,391.12 L537.38,390.62 L534.62,389.88 L533.88,389.38 L531.12,388.62 L530.38,388.12 L527.38,387.12 L522.62,384.62 L518.38,381.62 L515.88,379.12 L514.62,377.38 L514.62,376.88 L513.62,374.88Z"
+              fill-rule="evenodd"
+            />
+          </symbol>
+          <clipPath id="taza-dentro">
+            <path d="M14 40 H86 V96 Q86 118 64 118 H36 Q14 118 14 96 Z" />
+          </clipPath>
+          <clipPath id="taza-nivel">
+            <rect
+              class="taza-marca__nivel"
+              x="0"
+              y="0"
+              width="120"
+              height="100"
+            />
+          </clipPath>
+        </defs>
+        <path
+          class="taza-marca__vapor"
+          d="M695.88,215.12 L694.88,215.12 L692.62,216.62 L691.88,218.38 L691.88,219.62 L692.38,221.38 L695.12,225.62 L695.62,227.38 L696.12,227.88 L696.12,228.38 L696.88,229.62 L697.38,231.12 L697.38,232.12 L698.38,234.12 L698.62,237.62 L699.12,239.12 L699.38,246.88 L699.12,247.12 L698.38,253.62 L697.62,255.12 L696.88,258.12 L695.62,260.62 L695.38,261.88 L693.12,266.38 L689.62,272.12 L688.38,274.62 L688.38,275.12 L687.88,275.62 L687.38,277.12 L686.88,277.62 L685.12,281.12 L685.12,281.62 L684.38,282.88 L684.12,284.38 L683.38,285.62 L683.12,288.12 L682.38,289.38 L681.88,292.62 L681.12,294.88 L680.88,306.62 L681.12,306.88 L681.12,308.62 L681.38,308.88 L681.38,311.62 L682.12,313.62 L682.88,314.38 L684.62,315.38 L686.62,315.38 L688.38,313.88 L690.88,309.88 L696.12,304.62 L698.12,303.12 L698.38,302.62 L701.38,299.88 L712.62,286.62 L717.12,279.38 L718.88,275.62 L719.62,272.88 L720.38,271.38 L720.38,270.62 L721.38,267.38 L721.38,265.62 L722.12,263.38 L722.38,256.38 L722.12,256.12 L721.88,251.88 L721.38,250.62 L721.38,248.88 L721.12,248.62 L721.12,247.62 L720.62,246.62 L719.88,243.12 L718.88,241.12 L718.12,238.62 L716.62,236.12 L716.62,235.62 L716.12,235.12 L714.88,232.62 L711.38,227.62 L704.38,220.62 L698.62,216.38Z M557.88,182.88 L557.62,183.12 L556.88,183.12 L555.62,183.88 L549.88,189.88 L544.12,197.62 L542.88,199.88 L542.38,201.38 L541.38,202.88 L541.38,203.38 L540.62,204.62 L540.62,205.38 L539.62,207.38 L539.62,208.38 L538.88,209.62 L538.38,212.88 L537.88,214.12 L537.88,216.12 L537.62,216.38 L537.62,218.12 L537.38,218.38 L537.38,220.12 L537.12,220.38 L537.12,227.38 L537.62,228.88 L537.88,232.62 L538.62,234.62 L538.62,235.88 L539.62,238.12 L540.12,240.38 L543.38,247.12 L543.88,247.62 L543.88,248.12 L545.88,251.38 L549.62,256.38 L552.12,258.88 L552.88,260.12 L556.62,264.12 L559.88,268.62 L560.88,269.62 L564.12,274.62 L566.62,279.62 L566.88,281.12 L567.88,283.12 L567.88,284.38 L568.88,287.38 L569.38,294.62 L569.12,294.88 L568.88,300.88 L566.88,307.12 L566.62,309.12 L566.12,310.12 L566.12,312.38 L566.62,313.62 L568.12,315.12 L569.38,315.62 L570.88,315.62 L572.88,314.62 L575.62,311.62 L576.38,311.12 L581.88,304.38 L585.38,299.12 L588.38,293.12 L589.12,290.62 L589.62,289.88 L589.62,288.88 L590.12,287.38 L590.62,286.62 L590.88,284.12 L591.62,282.12 L591.62,279.88 L591.88,279.62 L591.88,269.38 L591.62,269.12 L591.62,266.62 L590.62,263.88 L590.38,261.62 L589.88,260.88 L588.38,255.62 L587.88,255.12 L587.62,253.88 L587.12,253.38 L585.88,250.62 L581.12,243.62 L575.38,236.88 L572.38,233.88 L569.38,230.12 L567.38,226.88 L565.38,224.38 L565.38,223.88 L563.12,220.38 L562.12,217.62 L561.38,216.38 L561.38,215.88 L560.62,214.38 L560.62,213.38 L559.62,210.88 L559.62,209.62 L559.38,209.38 L559.12,206.88 L558.88,206.62 L558.88,205.12 L558.62,204.88 L558.62,199.38 L558.88,199.12 L559.12,196.12 L559.88,194.38 L559.88,193.12 L560.38,191.38 L561.38,189.62 L561.38,188.88 L561.88,187.62 L561.88,186.38 L561.12,184.38 L560.12,183.38Z M634.62,113.88 L632.88,113.88 L630.62,114.62 L628.12,116.38 L627.62,116.38 L624.88,118.12 L620.62,121.38 L611.62,129.38 L606.88,134.88 L604.62,138.12 L603.62,139.12 L602.38,141.62 L601.38,142.62 L598.88,147.38 L598.38,147.88 L595.12,154.88 L594.88,156.38 L594.38,157.12 L594.12,158.62 L593.12,160.88 L592.88,162.88 L592.12,164.62 L591.88,167.38 L591.12,169.88 L591.12,173.62 L590.88,173.88 L590.88,177.38 L590.62,177.62 L590.88,178.12 L591.12,188.38 L591.88,190.88 L592.12,193.62 L592.88,195.62 L593.12,197.62 L594.12,200.12 L594.38,201.62 L596.62,206.62 L597.12,208.38 L598.62,210.62 L598.62,211.12 L600.38,214.62 L603.38,219.62 L612.88,233.62 L613.12,234.38 L615.12,236.88 L616.12,238.88 L616.88,239.62 L617.12,240.38 L621.12,246.62 L621.12,247.12 L623.12,250.62 L623.12,251.38 L624.12,252.88 L625.38,257.12 L626.12,258.62 L626.12,259.62 L626.88,260.88 L626.88,261.62 L627.12,261.88 L627.12,263.12 L628.12,266.62 L628.12,269.12 L628.38,269.38 L628.38,270.62 L628.88,272.38 L628.88,281.62 L628.38,283.12 L628.12,287.38 L627.38,289.38 L627.12,292.12 L626.12,294.38 L626.12,295.62 L625.38,297.12 L624.88,299.38 L624.38,300.12 L623.38,303.12 L621.88,305.62 L620.12,309.38 L620.12,312.62 L620.62,313.88 L621.88,315.12 L623.62,315.88 L626.12,315.88 L626.88,315.38 L627.38,315.38 L630.88,312.88 L632.38,311.38 L641.38,304.12 L647.12,298.12 L647.88,296.88 L649.62,295.12 L651.62,292.12 L652.88,290.88 L657.62,283.62 L661.88,274.88 L662.12,273.62 L663.62,270.12 L664.12,267.62 L664.88,266.12 L664.88,264.88 L665.88,261.88 L666.12,258.38 L666.38,258.12 L666.62,255.62 L666.88,255.38 L666.88,247.38 L667.12,247.12 L667.12,245.88 L666.88,245.62 L666.88,241.38 L666.38,240.12 L665.88,235.62 L664.88,232.38 L664.88,231.38 L662.38,223.88 L661.12,221.62 L660.88,220.38 L659.62,218.12 L659.62,217.62 L659.12,217.12 L658.62,215.88 L658.12,215.38 L658.12,214.88 L657.62,214.38 L656.88,212.62 L655.88,211.38 L654.88,209.38 L653.38,207.38 L652.62,205.88 L651.88,205.12 L650.62,202.88 L648.38,200.12 L646.62,197.12 L644.38,194.38 L642.88,191.62 L642.12,190.88 L639.88,187.12 L637.88,184.62 L637.38,183.38 L636.88,182.88 L636.88,182.38 L634.88,179.12 L634.62,177.88 L632.88,174.62 L632.62,173.12 L631.62,171.12 L630.88,168.88 L630.88,168.12 L630.12,166.62 L629.62,163.62 L628.88,161.88 L628.62,158.62 L627.88,156.38 L627.88,148.62 L628.12,148.38 L628.12,146.62 L628.38,146.38 L628.38,144.88 L628.62,144.62 L629.12,140.62 L629.62,139.62 L629.88,137.38 L631.62,131.62 L635.12,124.62 L637.12,121.62 L637.88,120.12 L637.88,119.12 L638.12,118.88 L638.12,117.62 L637.38,115.62 L636.38,114.62Z"
+          transform="translate(-43.53 -12.92) scale(0.1485)"
+          fill-rule="evenodd"
+        />
+        <g
+          class="taza-marca__amp"
+          transform="translate(-5.12 29.14) scale(0.0876)"
+        >
+          <use href="#marca-amp" width="1024" height="1024" />
+        </g>
+        <g clip-path="url(#taza-dentro)">
+          <g class="taza-marca__nivel">
+            <path
+              class="taza-marca__ola"
+              d="M-60 0 q15 -4 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 V100 H-60 Z"
+            />
+            <rect
+              class="taza-marca__espuma"
+              x="-60"
+              y="-1"
+              width="240"
+              height="3"
+            />
+          </g>
+        </g>
+        <g clip-path="url(#taza-nivel)">
+          <g
+            class="taza-marca__amp taza-marca__amp--mojado"
+            transform="translate(-5.12 29.14) scale(0.0876)"
+          >
+            <use href="#marca-amp" width="1024" height="1024" />
+          </g>
+        </g>
+        <path
+          class="trazo trazo--grueso"
+          d="M14 40 H86 V96 Q86 118 64 118 H36 Q14 118 14 96 Z"
+        />
+        <path
+          class="trazo trazo--grueso"
+          d="M86 54 Q106 54 106 72 Q106 90 86 90"
+        />
+      </svg>
+      <span class="cafetera__ml mono" aria-hidden="true"
+        ><span class="js-ml">0</span> ml</span
+      >
+    </nav>
+
+    <main class="contenido">
+      <!-- HÉROE: llegas al estudio y la cafetería imprime tu comanda -->
+      <section class="heroe" id="inicio" aria-labelledby="titulo">
+        <iframe
+          class="heroe__escena"
+          src="estudio-3d.html?embed"
+          title="Estudio 3D de Commit&amp;Cafe (decorativo)"
+          aria-hidden="true"
+          tabindex="-1"
+        ></iframe>
+        <div class="ancho">
+          <div>
+            <p class="heroe__pre tiza">
+              Pasa, siéntate. El café ya está en marcha.
+            </p>
+            <h1 id="titulo">Commit<span>&amp;</span>Cafe</h1>
+            <p class="heroe__lead">
+              Un canal para entender cosas con calma: programación, ciencia y
+              tecnología, historia y cultura. Cada visita es una receta de
+              cuatro pasos.
+            </p>
+            <div class="heroe__acciones">
+              <a class="boton" href="#paso-1"
+                ><span class="tacita" aria-hidden="true"></span>Empezar la
+                receta</a
+              >
+              <a class="boton boton--linea" href="#paso-3"
+                >Ver el especial del día</a
+              >
+            </div>
+          </div>
+          <div class="comanda" aria-hidden="true">
+            <p class="comanda__cab">
+              <strong>Commit&amp;Cafe</strong>
+              <span class="mono">Mesa 01 · para llevar</span>
+            </p>
+            <ul>
+              <li><span>1 × Programación</span><span>✓</span></li>
+              <li><span>1 × Ciencia y tec.</span><span>✓</span></li>
+              <li><span>1 × Historia y cult.</span><span>✓</span></li>
+              <li><span>Tecnicismos</span><span>0</span></li>
+              <li><span>Curiosidad</span><span>extra</span></li>
+            </ul>
+            <p class="comanda__total"><span>TOTAL</span><span>un café</span></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PASO 1 · MOLER: la carta de granos = los temas -->
+      <section class="paso crema" id="paso-1" aria-labelledby="t-paso-1">
+        <div class="ancho">
+          <header class="paso__cab asoma">
+            <span class="aro" aria-hidden="true">1</span>
+            <p class="paso__etiqueta mono">Paso 1 de 4 · Moler</p>
+            <h2 id="t-paso-1">
+              Elige el grano <span class="tiza">(el tema)</span>
+            </h2>
+          </header>
+          <p class="paso__intro asoma">
+            Tres orígenes en la carta. Cada video, nota o proyecto sale de uno
+            de ellos, y puedes pedir solo el que te apetezca.
+          </p>
+          <ul class="granos">
+            <li class="grano asoma">
+              <span class="grano__icono" aria-hidden="true"></span>
+              <h3><a href="#paso-2">Programación</a></h3>
+              <p class="grano__notas">
+                Notas de cata: <em>proyectos reales, bugs, lo que se rompe</em>
+              </p>
+              <div class="intensidad">
+                <span class="intensidad__puntos" aria-hidden="true"
+                  ><i class="lleno"></i><i class="lleno"></i
+                  ><i class="lleno"></i><i class="lleno"></i
+                  ><i class="lleno"></i
+                ></span>
+                <span class="mono">Tueste oscuro</span>
+              </div>
+            </li>
+            <li class="grano asoma">
+              <span class="grano__icono" aria-hidden="true"></span>
+              <h3><a href="#paso-2">Ciencia y tecnología</a></h3>
+              <p class="grano__notas">
+                Notas de cata:
+                <em>cómo funcionan las cosas de todos los días</em>
+              </p>
+              <div class="intensidad">
+                <span class="intensidad__puntos" aria-hidden="true"
+                  ><i class="lleno"></i><i class="lleno"></i
+                  ><i class="lleno"></i><i></i><i></i
+                ></span>
+                <span class="mono">Tueste medio</span>
+              </div>
+            </li>
+            <li class="grano asoma">
+              <span class="grano__icono" aria-hidden="true"></span>
+              <h3><a href="#paso-2">Historia y cultura</a></h3>
+              <p class="grano__notas">
+                Notas de cata: <em>historias e ideas que explican el mundo</em>
+              </p>
+              <div class="intensidad">
+                <span class="intensidad__puntos" aria-hidden="true"
+                  ><i class="lleno"></i><i class="lleno"></i><i></i><i></i
+                  ><i></i
+                ></span>
+                <span class="mono">Tueste claro</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- PASO 2 · FILTRAR: el riel de comandas = el log -->
+      <section class="paso" id="paso-2" aria-labelledby="t-paso-2">
+        <div class="ancho">
+          <header class="paso__cab asoma">
+            <span class="aro" aria-hidden="true">2</span>
+            <p class="paso__etiqueta mono">Paso 2 de 4 · Filtrar</p>
+            <h2 id="t-paso-2">
+              Lo que va saliendo <span class="tiza">(el log)</span>
+            </h2>
+          </header>
+          <p class="paso__intro asoma">
+            Cada publicación es una comanda colgada en el riel, con su número de
+            commit. La más nueva, a la izquierda.
+          </p>
+          <div class="riel">
+            <ol
+              class="riel__lista"
+              tabindex="0"
+              aria-label="Últimas publicaciones"
+            >
+              <li class="ticket ticket--nuevo">
+                <p class="ticket__cab mono">
+                  <span>#a3f9c1e</span><time datetime="2026-12-18">18 dic</time>
+                </p>
+                <p class="ticket__mesa mono">Mesa: Ciencia y tecnología</p>
+                <h3>
+                  <a href="#paso-2"
+                    >[EJEMPLO] Por qué tu teléfono sabe dónde estás</a
+                  >
+                </h3>
+                <p>[EJEMPLO] El GPS explicado con tres satélites y una taza.</p>
+                <p class="ticket__pie mono">
+                  <span class="ticket__tipo">Video</span
+                  ><span>recién hecho</span>
+                </p>
+              </li>
+              <li class="ticket">
+                <p class="ticket__cab mono">
+                  <span>#7b21d0a</span><time datetime="2026-12-14">14 dic</time>
+                </p>
+                <p class="ticket__mesa mono">Mesa: Programación</p>
+                <h3>
+                  <a href="#paso-2">[EJEMPLO] El día que borré producción</a>
+                </h3>
+                <p>[EJEMPLO] Qué pasó, por qué y cómo lo arreglé.</p>
+                <p class="ticket__pie mono">
+                  <span class="ticket__tipo">Rotura</span
+                  ><span>con azúcar</span>
+                </p>
+              </li>
+              <li class="ticket">
+                <p class="ticket__cab mono">
+                  <span>#e5c03b8</span><time datetime="2026-12-09">9 dic</time>
+                </p>
+                <p class="ticket__mesa mono">Mesa: Historia y cultura</p>
+                <h3>
+                  <a href="#paso-2"
+                    >[EJEMPLO] La primera computadora era una persona</a
+                  >
+                </h3>
+                <p>[EJEMPLO] El origen de la palabra «computadora».</p>
+                <p class="ticket__pie mono">
+                  <span class="ticket__tipo">Short</span
+                  ><span>para llevar</span>
+                </p>
+              </li>
+              <li class="ticket">
+                <p class="ticket__cab mono">
+                  <span>#1d4e7f2</span><time datetime="2026-12-02">2 dic</time>
+                </p>
+                <p class="ticket__mesa mono">Mesa: Programación</p>
+                <h3>
+                  <a href="#paso-3"
+                    >[EJEMPLO] Así hice la web de Commit&amp;Cafe</a
+                  >
+                </h3>
+                <p>[EJEMPLO] Un estudio 3D, un panel y mucho café.</p>
+                <p class="ticket__pie mono">
+                  <span class="ticket__tipo">Devlog</span><span>doble</span>
+                </p>
+              </li>
+              <li class="ticket">
+                <p class="ticket__cab mono">
+                  <span>#0000000</span><time datetime="2026-11-18">18 nov</time>
+                </p>
+                <p class="ticket__mesa mono">Mesa: la casa</p>
+                <h3><a href="#paso-2">git init</a></h3>
+                <p>La primera comanda. Aquí empieza todo.</p>
+                <p class="ticket__pie mono">
+                  <span class="ticket__tipo">Nota</span
+                  ><span>invita la casa</span>
+                </p>
+              </li>
+            </ol>
+          </div>
+          <div class="riel__pie">
+            <span class="mono">← desliza el riel →</span>
+            <a class="boton boton--linea" href="#paso-2"
+              ><span class="tacita" aria-hidden="true"></span>Ver todas las
+              comandas</a
+            >
+          </div>
+        </div>
+      </section>
+
+      <!-- PASO 3 · SERVIR: el especial (video) y lo tostado en casa (taller) -->
+      <section class="paso crema" id="paso-3" aria-labelledby="t-paso-3">
+        <div class="ancho">
+          <header class="paso__cab asoma">
+            <span class="aro" aria-hidden="true">3</span>
+            <p class="paso__etiqueta mono">Paso 3 de 4 · Servir</p>
+            <h2 id="t-paso-3">
+              Se sirve caliente <span class="tiza">(video y taller)</span>
+            </h2>
+          </header>
+
+          <div class="pizarra asoma">
+            <p class="pizarra__titulo">Especial del día <span>· hoy</span></p>
+            <div class="pizarra__video">
+              <p>
+                <span class="tiza">Aquí va el último video del canal</span>
+                [POR COMPLETAR] Todavía no hay videos publicados.
+              </p>
+            </div>
+          </div>
+
+          <h3 class="subtitulo asoma">Tostado en casa</h3>
+          <p class="asoma">
+            Los proyectos, cada uno en su bolsa: de dónde sale y cómo va el
+            tueste.
+          </p>
+          <ul class="bolsas">
+            <li class="bolsa asoma">
+              <div class="etiqueta">
+                <span class="marca" aria-hidden="true"></span>
+                <h4>
+                  <a href="#paso-3">[EJEMPLO] La web de Commit&amp;Cafe</a>
+                </h4>
+                <dl>
+                  <dt>origen</dt>
+                  <dd>Astro + Three.js</dd>
+                  <dt>tueste</dt>
+                  <dd>en el horno</dd>
+                </dl>
+              </div>
+              <span class="bolsa__peso mono">lote 001</span>
+            </li>
+            <li class="bolsa asoma">
+              <div class="etiqueta">
+                <span class="marca" aria-hidden="true"></span>
+                <h4><a href="#paso-3">[EJEMPLO] Otro proyecto</a></h4>
+                <dl>
+                  <dt>origen</dt>
+                  <dd>[EJEMPLO]</dd>
+                  <dt>tueste</dt>
+                  <dd>listo</dd>
+                </dl>
+              </div>
+              <span class="bolsa__peso mono">lote 002</span>
+            </li>
+            <li class="bolsa bolsa--vacia asoma">
+              <p class="tiza">Próximo tueste…<br />se aceptan ideas</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- PASO 4 · PROBAR: la taza servida = contacto -->
+      <section class="paso probar" id="paso-4" aria-labelledby="t-paso-4">
+        <div class="ancho">
+          <header class="paso__cab asoma">
+            <span class="aro" aria-hidden="true">4</span>
+            <p class="paso__etiqueta mono">Paso 4 de 4 · Probar</p>
+            <p class="tiza">ya está listo</p>
+          </header>
+          <div class="platillo">
+            <div class="taza">
+              <span class="taza__cafe" aria-hidden="true"></span>
+              <div class="taza__texto">
+                <h2 id="t-paso-4">¿Nos tomamos un café?</h2>
+                <p>Ideas, dudas o temas que quieras ver: escríbeme.</p>
+                <a class="boton" href="mailto:danielcc.dev@gmail.com"
+                  ><span class="tacita" aria-hidden="true"></span>Escríbeme</a
+                >
+              </div>
+            </div>
+          </div>
+          <ul class="redes">
+            <li>
+              <a href="https://www.youtube.com/channel/UCXHQ-YgUsq2VHAaLa_WeHsg"
+                >YouTube</a
+              >
+            </li>
+            <li><a href="https://www.tiktok.com/@commitcafe7">TikTok</a></li>
+            <li>
+              <a href="https://www.instagram.com/commitandcafe/">Instagram</a>
+            </li>
+            <li><a href="https://github.com/DanielC-04">GitHub</a></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pie mono">
+      <span>© 2026 Commit&amp;Cafe</span>
+      <span>Hecho con Astro y café de filtro</span>
+    </footer>
+
+    <p class="aviso-boceto mono">Boceto · no es el sitio real</p>
+
+    <script>
+      (() => {
+        const $ = (s, c = document) => c.querySelector(s);
+        const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+        const movimiento = matchMedia(
+          "(prefers-reduced-motion: no-preference)",
+        );
+
+        /* --- la carta (menú) --- */
+        const carta = $("#carta");
+        $(".boton-carta").addEventListener("click", () => carta.showModal());
+        $(".carta__cerrar").addEventListener("click", () => carta.close());
+        $$("a", carta).forEach((a) =>
+          a.addEventListener("click", () => carta.close()),
+        );
+        // closedby="any" aún no está en todos los navegadores: clic fuera también cierra
+        carta.addEventListener("click", (e) => {
+          if (e.target === carta) carta.close();
+        });
+
+        /* --- en qué paso estás --- */
+        const nombres = {
+          "paso-1": "Paso 1 · Moler",
+          "paso-2": "Paso 2 · Filtrar",
+          "paso-3": "Paso 3 · Servir",
+          "paso-4": "Paso 4 · Probar",
+          inicio: "Recién llegado",
+        };
+        const enlaces = $$(".cafetera__pasos a");
+        const textoPaso = $(".js-paso");
+        function marcar(id) {
+          textoPaso.textContent = nombres[id];
+          const n = Number(id.split("-")[1] || 0);
+          enlaces.forEach((a, i) => {
+            if (i + 1 === n) a.setAttribute("aria-current", "step");
+            else a.removeAttribute("aria-current");
+            a.classList.toggle("hecho", i + 1 < n);
+          });
+        }
+        const io = new IntersectionObserver(
+          (entradas) =>
+            entradas.forEach((e) => e.isIntersecting && marcar(e.target.id)),
+          { rootMargin: "-40% 0px -55% 0px" },
+        );
+        $$("#inicio, .paso").forEach((s) => io.observe(s));
+
+        /* --- la jarra se llena y la cafetera gotea mientras bajas --- */
+        const ml = $(".js-ml");
+        const cafetera = $(".cafetera");
+        const usaCss = CSS.supports("animation-timeline", "scroll()");
+        let pendiente = false;
+        let parar;
+        function alBajar() {
+          pendiente = false;
+          const max = document.documentElement.scrollHeight - innerHeight || 1;
+          const p = Math.min(1, Math.max(0, scrollY / max));
+          ml.textContent = Math.round(p * 250); // una taza = 250 ml
+          if (!usaCss || !movimiento.matches)
+            cafetera.style.setProperty("--p", p);
+        }
+        addEventListener(
+          "scroll",
+          () => {
+            if (!pendiente) {
+              pendiente = true;
+              requestAnimationFrame(alBajar);
+            }
+            cafetera.classList.add("vertiendo");
+            clearTimeout(parar);
+            parar = setTimeout(
+              () => cafetera.classList.remove("vertiendo"),
+              250,
+            );
+          },
+          { passive: true },
+        );
+        // las gotas caen hasta la jarra
+        function medirCaida() {
+          const chorro = $(".cafetera__chorro").getBoundingClientRect();
+          cafetera.style.setProperty("--caida", chorro.height + "px");
+        }
+        addEventListener("resize", () => {
+          medirCaida();
+          alBajar();
+        });
+        medirCaida();
+        alBajar();
+      })();
+    </script>
+  </body>
+</html>

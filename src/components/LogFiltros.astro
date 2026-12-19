@@ -1,0 +1,124 @@
+---
+/*
+  Filtros del log como "mesas" (spec 7.2, boceto paginas-internas.html):
+  pastillas para elegir por tema (la mesa) y por tipo. Son enlaces a rutas
+  estáticas, sin JavaScript; el filtro activo lleva aria-current="page".
+  Un grupo solo aparece si tiene al menos dos opciones con entradas: con
+  una sola, filtrar daría lo mismo que "Todo".
+*/
+import { KIND_LABELS, type LogKind } from "../lib/log";
+import { INFO_TEMAS, TEMAS, type Tema } from "../lib/temas";
+
+interface Props {
+  kinds: LogKind[];
+  temas: Tema[];
+  /** Filtro activo; sin ninguno, está activo "Todo". */
+  tipo?: LogKind;
+  tema?: Tema;
+}
+
+const { kinds, temas, tipo, tema } = Astro.props;
+
+const ORDEN_TIPOS: LogKind[] = [
+  "video",
+  "short",
+  "project",
+  "devlog",
+  "break",
+  "note",
+];
+const tipos = ORDEN_TIPOS.filter((k) => kinds.includes(k));
+const mesas = TEMAS.filter((t) => temas.includes(t));
+
+const grupos = [
+  {
+    titulo: "Por mesa",
+    opciones: mesas.map((t) => ({
+      href: `/log/tema/${t}`,
+      label: INFO_TEMAS[t].nombre,
+      activa: tema === t,
+    })),
+  },
+  {
+    titulo: "Por tipo",
+    opciones: tipos.map((k) => ({
+      href: `/log/tipo/${k}`,
+      label: KIND_LABELS[k],
+      activa: tipo === k,
+    })),
+  },
+].filter((g) => g.opciones.length > 1);
+---
+
+{grupos.length > 0 && (
+  <nav aria-label="Filtrar el log" class="mesas">
+    <p class="mesas__grupo">
+      <a href="/log" aria-current={tipo || tema ? undefined : "page"}>
+        Todo
+      </a>
+    </p>
+    {grupos.map((g) => (
+      <div class="mesas__grupo">
+        <p class="mesas__titulo">{g.titulo}</p>
+        <ul role="list">
+          {g.opciones.map((o) => (
+            <li>
+              <a href={o.href} aria-current={o.activa ? "page" : undefined}>
+                {o.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </nav>
+)}
+
+<style>
+  .mesas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--espacio-4) var(--espacio-8);
+    margin-block-end: var(--espacio-12);
+  }
+  .mesas__grupo {
+    display: grid;
+    gap: var(--espacio-2);
+  }
+  .mesas__titulo {
+    color: var(--texto-suave);
+    font-family: var(--fuente-mano);
+    font-size: var(--texto-lg);
+    line-height: 1;
+  }
+  .mesas ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Cada filtro es una pastilla; la activa va rellena de crema. */
+  .mesas a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--objetivo-tactil);
+    padding-inline: var(--espacio-4);
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--crema-apagada);
+    color: var(--texto);
+    font-weight: 600;
+    text-decoration: none;
+    touch-action: manipulation;
+  }
+  .mesas a:hover {
+    box-shadow: inset 0 0 0 2px var(--texto);
+  }
+  .mesas a[aria-current="page"] {
+    background: var(--crema);
+    box-shadow: none;
+    color: var(--carbon);
+  }
+</style>
