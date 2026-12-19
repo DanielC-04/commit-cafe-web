@@ -7,6 +7,7 @@
 */
 import { getCollection, type CollectionEntry } from "astro:content";
 import { SITE } from "../site";
+import type { Tema } from "./temas";
 
 export type LogKind =
   "video" | "short" | "project" | "devlog" | "break" | "note";
@@ -21,6 +22,8 @@ export interface LogEntry {
   summary: string;
   kind: LogKind;
   platform: LogPlatform;
+  /** Tema (spec 5). Los videos de YouTube aún no lo tienen. */
+  tema?: Tema;
   /** Ruta interna (/taller/mi-api) o URL externa (https://…). */
   url: string;
   external: boolean;
@@ -78,6 +81,7 @@ const fromProject = (p: CollectionEntry<"projects">) =>
     summary: p.data.tagline,
     kind: "project",
     platform: "web",
+    tema: "programacion",
     url: `/taller/${p.id}`,
     tags: p.data.tags,
     project: p.id,
@@ -90,6 +94,7 @@ const fromDevlog = (d: CollectionEntry<"devlog">) =>
     summary: "",
     kind: "devlog",
     platform: "web",
+    tema: "programacion",
     url: `/taller/${d.data.project.id}#${d.id}`,
     tags: d.data.tags,
     project: d.data.project.id,
@@ -102,6 +107,7 @@ const fromBreak = (b: CollectionEntry<"breaks">) =>
     summary: b.data.summary,
     kind: "break",
     platform: "web",
+    tema: "programacion",
     url: `/roturas#${b.id}`,
     tags: b.data.tags,
     project: b.data.project?.id,
@@ -114,6 +120,7 @@ const fromPost = (p: CollectionEntry<"posts">) =>
     summary: p.data.summary,
     kind: p.data.kind,
     platform: p.data.platform,
+    tema: p.data.tema,
     url: p.data.platform === "web" ? `/notas/${p.id}` : (p.data.url ?? "/"),
     tags: p.data.tags,
     project: p.data.project?.id,
@@ -164,9 +171,10 @@ async function calcularLog(): Promise<LogEntry[]> {
   ].sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime());
 }
 
-/** Tipos y etiquetas que tienen al menos una entrada (para los filtros). */
+/** Tipos, etiquetas y temas que tienen al menos una entrada (para los filtros). */
 export function facets(log: LogEntry[]) {
   const kinds = [...new Set(log.map((e) => e.kind))];
   const tags = [...new Set(log.flatMap((e) => e.tags))].sort();
-  return { kinds, tags };
+  const temas = [...new Set(log.flatMap((e) => (e.tema ? [e.tema] : [])))];
+  return { kinds, tags, temas };
 }
