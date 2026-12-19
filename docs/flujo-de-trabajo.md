@@ -33,6 +33,24 @@ En Netlify, cada despliegue a **producción** gasta 15 créditos; el plan gratui
 2. Fusiónalo con **Create a merge commit** (no squash): así `main` y `develop` comparten historial y no se separan.
 3. Netlify despliega `main` a producción (15 créditos). Comprueba el sitio publicado.
 
+## Videos nuevos (automático)
+
+Los videos de YouTube no se escriben en ningún sitio: la web los lee del canal cada vez que se publica. Para no tener que publicar a mano, la tarea [`videos-nuevos.yml`](../.github/workflows/videos-nuevos.yml) mira el canal una vez al día (12:00 UTC):
+
+- Compara el canal con `/videos.txt` de la web publicada (la lista de videos que ya tiene).
+- Si hay un video de los últimos 3 días que la web no tiene, pide a Netlify que publique `main` otra vez (15 créditos).
+- Si no hay nada nuevo, no hace nada y no gasta.
+
+Para que funcione hace falta un **build hook** de Netlify guardado como secreto en GitHub. Se hace una sola vez:
+
+1. En Netlify: proyecto `commit-cafe` → **Project configuration → Build & deploy → Continuous deployment → Build hooks → Add build hook**. Nombre: `videos-nuevos`. Rama: `main`. Copia la URL que te da.
+2. En GitHub: repositorio → **Settings → Secrets and variables → Actions → New repository secret**. Nombre: `NETLIFY_BUILD_HOOK`. Valor: la URL del paso 1.
+3. Para probarla: pestaña **Actions → Videos nuevos → Run workflow**.
+
+Ojo: GitHub pausa las tareas programadas si el repositorio pasa 60 días sin cambios. Si eso pasa, se reactiva en **Actions → Videos nuevos → Enable workflow**.
+
+La URL del build hook es como una llave: quien la tenga puede publicar la web. No la pegues en el código ni en un PR; solo en el secreto. Si se filtra, bórrala en Netlify y crea otra.
+
 ## Reglas
 
 - Nunca se hace push directo a `main` ni a `develop`: ambas están protegidas y exigen que la CI pase.

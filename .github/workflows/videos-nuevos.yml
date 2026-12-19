@@ -1,0 +1,82 @@
+# Videos nuevos: una vez al día mira el canal de YouTube y, si hay un video
+# que la web publicada todavía no tiene, pide a Netlify que vuelva a publicar
+# la web (que lee el feed del canal en cada build). Si no hay nada nuevo, no
+# hace nada y no gasta créditos.
+#
+# Necesita el secreto NETLIFY_BUILD_HOOK (la URL de un "build hook" de Netlify
+# para la rama main). Sin él, la tarea solo avisa y no publica nada.
+# Cómo crearlo: docs/flujo-de-trabajo.md, "Videos nuevos".
+name: Videos nuevos
+
+on:
+  schedule:
+    # Todos los días a las 12:00 UTC.
+    - cron: "0 12 * * *"
+  # Botón "Run workflow" en GitHub, para probarla a mano.
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: videos-nuevos
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CANAL: UCXHQ-YgUsq2VHAaLa_WeHsg
+      WEB: https://commit-cafe.netlify.app
+      # Un video solo cuenta como "nuevo" durante estos días. Si un build no
+      # consigue leer YouTube, la tarea lo reintenta como mucho estos días y
+      # luego para: así nunca se queda publicando (y gastando) a diario.
+      DIAS: 3
+    steps:
+      - name: Comparar el canal con la web publicada
+        id: comparar
+        run: |
+          set -euo pipefail
+
+          # Feed público del canal: los últimos 15 videos, el más nuevo primero.
+          if ! feed=$(curl -fsSL --max-time 20 "https://www.youtube.com/feeds/videos.xml?channel_id=$CANAL"); then
+            echo "::warning::No se pudo leer el feed de YouTube. Se prueba mañana."
+            exit 0
+          fi
+
+          # Ids de los videos que ya tiene la web publicada.
+          if ! publicados=$(curl -fsSL --max-time 20 "$WEB/videos.txt"); then
+            echo "::warning::No se pudo leer $WEB/videos.txt. Se prueba mañana."
+            exit 0
+          fi
+
+          limite=$(date -u -d "-$DIAS days" +%s)
+          nuevos=0
+          # Cada <entry> del feed trae su id y su fecha de publicación.
+          while IFS=' ' read -r id fecha; do
+            [ -z "$id" ] && continue
+            # "--": un id puede empezar por "-" y grep lo tomaría por una opción.
+            if grep -qxF -- "$id" <<<"$publicados"; then continue; fi
+            if [ "$(date -u -d "$fecha" +%s)" -lt "$limite" ]; then continue; fi
+            echo "Video nuevo: https://youtu.be/$id ($fecha)"
+            nuevos=$((nuevos + 1))
+          done < <(
+            tr -d '\n' <<<"$feed" | grep -o '<entry>.*</entry>' | sed 's#</entry>#\n#g' |
+              sed -n 's#.*<yt:videoId>\([^<]*\)</yt:videoId>.*<published>\([^<]*\)</published>.*#\1 \2#p'
+          )
+
+          echo "nuevos=$nuevos" >> "$GITHUB_OUTPUT"
+          [ "$nuevos" -eq 0 ] && echo "Nada nuevo en el canal."
+          true
+
+      - name: Pedir a Netlify que publique la web
+        if: steps.comparar.outputs.nuevos != '0' && steps.comparar.outputs.nuevos != ''
+        env:
+          HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+        run: |
+          set -euo pipefail
+          if [ -z "$HOOK" ]; then
+            echo "::warning::Falta el secreto NETLIFY_BUILD_HOOK: no se publica nada."
+            exit 0
+          fi
+          curl -fsS --max-time 20 -X POST -d '{}' "$HOOK" > /dev/null
+          echo "Publicación pedida a Netlify."
