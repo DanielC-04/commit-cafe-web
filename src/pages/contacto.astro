@@ -4,16 +4,10 @@
   tiene servidor, así que no hay formulario hasta la fase 4.
 */
 import DeskLayout from "../layouts/DeskLayout.astro";
-import { SITE, POR_COMPLETAR, type SocialKey } from "../site";
+import { SITE, POR_COMPLETAR, SOCIAL_LABELS, type SocialKey } from "../site";
 
-const LABELS: Record<SocialKey, string> = {
-  youtube: "YouTube",
-  tiktok: "TikTok",
-  instagram: "Instagram",
-  github: "GitHub",
-};
 const canales = (Object.keys(SITE.social) as SocialKey[]).map((k) => ({
-  label: LABELS[k],
+  label: SOCIAL_LABELS[k],
   href: SITE.social[k],
 }));
 ---

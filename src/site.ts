@@ -48,3 +48,11 @@ export const SITE = {
 };
 
 export type SocialKey = keyof typeof SITE.social;
+
+/** Nombre visible de cada red, en el orden en que se muestran. */
+export const SOCIAL_LABELS: Record<SocialKey, string> = {
+  youtube: "YouTube",
+  tiktok: "TikTok",
+  instagram: "Instagram",
+  github: "GitHub",
+};
