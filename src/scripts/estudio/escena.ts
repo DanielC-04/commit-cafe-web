@@ -61,7 +61,8 @@ const ENCUADRES: Record<Objeto, [Vector3, Vector3]> = {
 const CLAVE_CAMARA = "estudio:camara";
 
 interface Montaje {
-  enlace: HTMLAnchorElement;
+  /** Contenedor que recibe los clics: el enlace de la columna o la portada. */
+  enlace: HTMLElement;
   marco: HTMLElement;
   datos: DatosEscena;
 }
@@ -74,7 +75,13 @@ const mat = (color: number, extra: Partial<MeshStandardMaterial> = {}) =>
     ...extra,
   });
 
-export function montarEscena({ enlace, marco, datos }: Montaje) {
+/** Controles que la página puede usar (botón de pausa, WCAG 2.2.2). */
+export interface ControlEscena {
+  pausar: () => void;
+  reanudar: () => void;
+}
+
+export function montarEscena({ enlace, marco, datos }: Montaje): ControlEscena {
   /* ---------- Renderizador (si falla, se queda la ilustración) ---------- */
   const renderer = new WebGLRenderer({
     antialias: true,
@@ -431,8 +438,8 @@ export function montarEscena({ enlace, marco, datos }: Montaje) {
     my = 0;
     resaltar(null);
   });
-  // El canvas está dentro del enlace al inicio: si el clic cae en un
-  // objeto con sección, vamos a esa sección en vez de al inicio.
+  // Si el clic cae en un objeto con sección, vamos a esa sección. En la
+  // columna, un clic en el vacío sigue el enlace al inicio.
   enlace.addEventListener("click", (e) => {
     if (e.target !== canvas) return;
     const objetivo = objetivoBajo(e);
@@ -551,7 +558,11 @@ export function montarEscena({ enlace, marco, datos }: Montaje) {
     }
   }
 
-  const arrancar = () => renderer.setAnimationLoop(cuadro);
+  // Pausado por la persona (botón): nada lo vuelve a arrancar solo.
+  let pausado = false;
+  const arrancar = () => {
+    if (!pausado) renderer.setAnimationLoop(cuadro);
+  };
   const parar = () => renderer.setAnimationLoop(null);
   document.addEventListener("visibilitychange", () =>
     document.visibilityState === "hidden" ? parar() : arrancar(),
@@ -580,6 +591,19 @@ export function montarEscena({ enlace, marco, datos }: Montaje) {
   }
 
   arrancar();
+
+  return {
+    pausar() {
+      pausado = true;
+      parar();
+    },
+    reanudar() {
+      pausado = false;
+      // Sin esto, la cámara daría un salto por el tiempo que estuvo quieta.
+      anterior = performance.now();
+      arrancar();
+    },
+  };
 }
 
 /* Zona de la miniatura dentro de la pantalla (coordenadas del lienzo 1024×600). */

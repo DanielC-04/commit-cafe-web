@@ -17,7 +17,7 @@ export const POR_COMPLETAR = "[POR COMPLETAR]";
 export const SITE = {
   name: "Commit&Cafe",
   description:
-    "El estudio de Commit&Cafe: videos, proyectos y notas sobre desarrollo de software, contados sin tecnicismos.",
+    "El estudio de Commit&Cafe: videos, proyectos y notas sobre programación, ciencia y tecnología, historia y cultura, contados sin tecnicismos.",
   locale: "es",
 
   /** Nombre de la persona autora (para JSON-LD), editable en el panel Estudio. */

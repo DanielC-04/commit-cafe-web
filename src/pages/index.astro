@@ -1,11 +1,13 @@
 ---
 /*
-  Inicio (boceto-web.html, "Inicio escritorio").
-  Columna fija con el estudio + "Lo último en el estudio" + vistas previas
-  de las secciones que tienen contenido.
+  Inicio: la receta (spec 7.2, boceto rediseno.html).
+  Portada con el estudio a pantalla completa + "Lo último en el estudio" +
+  vistas previas de las secciones que tienen contenido. Los pasos de la
+  receta (Moler, Filtrar, Servir, Probar) llegan en los siguientes PR.
 */
 import { getCollection } from "astro:content";
 import DeskLayout from "../layouts/DeskLayout.astro";
+import Portada from "../components/Portada.astro";
 import LogList from "../components/LogList.astro";
 import KindFilters from "../components/KindFilters.astro";
 import { getLog, facets, isPublished } from "../lib/log";
@@ -41,31 +43,46 @@ const jsonLd = {
   home
   jsonLd={jsonLd}
 >
-  <section>
-    <h2 id="t-ultimo" class="titulo-seccion">
-      Lo último en el estudio
-    </h2>
-    <KindFilters kinds={kinds} />
-    <LogList entries={log.slice(0, ULTIMAS)} level={3} />
-    {log.length > ULTIMAS && (
-      <p class="mas">
-        <a href="/log">Ver todo el log</a>
-      </p>
-    )}
-  </section>
+  <Portada />
 
-  {projects.length > 0 && (
-    <section class="tarjeta">
-      <h2 id="t-taller">Taller</h2>
-      <p>
-        Proyectos contados como relato: por qué, qué se rompió y qué aprendí.
-      </p>
-      <a href="/taller">Ver proyectos</a>
+  <div id="receta" class="receta">
+    <section>
+      <h2 id="t-ultimo" class="titulo-seccion">
+        Lo último en el estudio
+      </h2>
+      <KindFilters kinds={kinds} />
+      <LogList entries={log.slice(0, ULTIMAS)} level={3} />
+      {log.length > ULTIMAS && (
+        <p class="mas">
+          <a href="/log">Ver todo el log</a>
+        </p>
+      )}
     </section>
-  )}
+
+    {projects.length > 0 && (
+      <section class="tarjeta">
+        <h2 id="t-taller">Taller</h2>
+        <p>
+          Proyectos contados como relato: por qué, qué se rompió y qué aprendí.
+        </p>
+        <a href="/taller">Ver proyectos</a>
+      </section>
+    )}
+  </div>
 </DeskLayout>
 
 <style>
+  /* Mismo ancho y aire que el contenido del resto de páginas. */
+  .receta {
+    max-inline-size: 52rem;
+    padding: var(--espacio-12) var(--espacio-4) var(--espacio-16);
+    scroll-margin-block-start: var(--alto-barra);
+  }
+  @media (min-width: 64rem) {
+    .receta {
+      padding-inline: var(--espacio-12);
+    }
+  }
   .titulo-seccion {
     margin-block-end: var(--espacio-4);
   }

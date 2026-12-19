@@ -5,6 +5,8 @@
     a la derecha (~7/12).
   - Móvil: la columna se reduce a una cabecera y todo va en una columna.
   Arriba de todo va la barra de la receta (spec 7.2).
+  En el inicio (home) no hay columna: la página empieza con la portada a
+  pantalla completa y cada sección decide su propio ancho.
   La columna tiene view-transition-name para que no "parpadee" al cambiar
   de página: el navegador la mantiene y solo cambia el contenido.
 */
@@ -15,6 +17,7 @@ import type { Foco } from "../components/EstudioIlustracion.astro";
 
 type BaseProps = import("astro/types").ComponentProps<typeof BaseLayout>;
 type Props = BaseProps & {
+  /** Inicio: sin columna del estudio y con el contenido a todo lo ancho. */
   home?: boolean;
   foco?: Foco;
   tazaVolcada?: boolean;
@@ -26,10 +29,12 @@ const { home, foco, tazaVolcada, ...base } = Astro.props;
 <BaseLayout {...base}>
   <slot name="head" slot="head" />
   <Barra />
-  <div class="desk">
-    <header class="desk__columna">
-      <DeskColumn home={home} foco={foco} tazaVolcada={tazaVolcada} />
-    </header>
+  <div class:list={["desk", { "desk--inicio": home }]}>
+    {!home && (
+      <header class="desk__columna">
+        <DeskColumn foco={foco} tazaVolcada={tazaVolcada} />
+      </header>
+    )}
     <main id="contenido" class="desk__contenido" tabindex="-1">
       <slot />
     </main>
@@ -101,6 +106,21 @@ const { home, foco, tazaVolcada, ...base } = Astro.props;
     .desk__pie {
       grid-column: 2;
       padding-inline: 0 var(--espacio-12);
+    }
+  }
+
+  /* Inicio: una sola columna; la portada y las secciones van de borde a borde. */
+  .desk--inicio .desk__contenido {
+    padding: 0;
+    max-inline-size: none;
+  }
+  @media (min-width: 64rem) {
+    .desk.desk--inicio {
+      grid-template-columns: 1fr;
+    }
+    .desk--inicio .desk__pie {
+      grid-column: 1;
+      padding-inline: var(--espacio-12);
     }
   }
 </style>

@@ -5,6 +5,9 @@
 
   Sin 3D (pantalla estrecha, "reducir movimiento", ahorro de datos o sin
   WebGL) se queda la ilustración SVG, que ya está en la página.
+
+  Pausa: si la página tiene un botón de pausa, avisa al contenedor con el
+  evento "estudio:pausa" (detail = true/false) y aquí se para la escena.
 */
 import type { DatosEscena } from "./tipos";
 
@@ -27,7 +30,7 @@ function cuandoEsteLibre(tarea: () => void) {
 }
 
 function iniciar() {
-  const enlace = document.querySelector<HTMLAnchorElement>("[data-escena]");
+  const enlace = document.querySelector<HTMLElement>("[data-escena]");
   const marco = enlace?.querySelector<HTMLElement>(".estudio-marco");
   if (!enlace || !marco || !puedeUsar3D()) return;
 
@@ -41,7 +44,13 @@ function iniciar() {
   cuandoEsteLibre(async () => {
     try {
       const { montarEscena } = await import("./escena");
-      montarEscena({ enlace, marco, datos });
+      const control = montarEscena({ enlace, marco, datos });
+      // Si ya se pausó antes de que cargara el 3D, empieza quieta.
+      if (enlace.classList.contains("pausado")) control.pausar();
+      enlace.addEventListener("estudio:pausa", (e) => {
+        if ((e as CustomEvent<boolean>).detail) control.pausar();
+        else control.reanudar();
+      });
     } catch (error) {
       // Si algo falla, la ilustración sigue ahí: el sitio no se rompe.
       console.warn("Estudio 3D no disponible:", error);

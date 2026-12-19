@@ -23,6 +23,8 @@ interface Props {
   roturas?: boolean;
   /** Para la 404: la taza aparece volcada. */
   tazaVolcada?: boolean;
+  /** Llenar todo el marco recortando los bordes (portada del inicio). */
+  cubrir?: boolean;
 }
 
 const {
@@ -30,6 +32,7 @@ const {
   proyectos = 0,
   roturas = false,
   tazaVolcada = false,
+  cubrir = false,
 } = Astro.props;
 
 const libros = Array.from({ length: Math.min(proyectos, 12) }, (_, i) => i);
@@ -40,6 +43,7 @@ const coloresLibro = ["var(--crema)", "var(--crema-apagada)", "var(--naranja)"];
   class="estudio"
   data-foco={foco}
   viewBox="0 0 400 300"
+  preserveAspectRatio={cubrir ? "xMidYMid slice" : undefined}
   aria-hidden="true"
   focusable="false"
 >
