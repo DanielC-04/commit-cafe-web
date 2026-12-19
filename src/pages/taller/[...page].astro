@@ -6,6 +6,7 @@
 import type { GetStaticPaths } from "astro";
 import { getCollection } from "astro:content";
 import DeskLayout from "../../layouts/DeskLayout.astro";
+import PaginaBanda from "../../components/PaginaBanda.astro";
 import { isPublished } from "../../lib/log";
 import { STATUS_LABELS, formatDate, isoDate } from "../../lib/format";
 
@@ -24,12 +25,17 @@ const { projects } = Astro.props;
 <DeskLayout
   title="Taller"
   description="Proyectos de Commit&Cafe contados como relato: por qué, qué se rompió y qué aprendí."
-  foco="estante"
 >
-  <h1>Taller</h1>
-  <p class="intro">
-    Proyectos contados como relato: por qué, qué se rompió y qué aprendí.
-  </p>
+  <PaginaBanda
+    slot="banda"
+    aro="3"
+    etiqueta="Paso 3 de 4 · Servir"
+    titulo="El taller"
+    nota="(tostado en casa)"
+    foco="estante"
+  >
+    <p>Proyectos contados como relato: por qué, qué se rompió y qué aprendí.</p>
+  </PaginaBanda>
 
   <ul class="proyectos" role="list">
     {projects.map((p) => (
@@ -57,10 +63,6 @@ const { projects } = Astro.props;
 </DeskLayout>
 
 <style>
-  .intro {
-    color: var(--texto-suave);
-    margin-block: var(--espacio-2) var(--espacio-8);
-  }
   .proyectos {
     padding: 0;
     list-style: none;

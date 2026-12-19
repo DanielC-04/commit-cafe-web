@@ -167,6 +167,32 @@
     font-size: var(--texto-lg);
   }
 
+  /* La marca de una taza sobre la mesa (dos aros de café). La usan la
+     cabecera de cada paso del inicio y la banda de las páginas internas. */
+  .aro {
+    display: grid;
+    place-items: center;
+    inline-size: clamp(4.75rem, 3rem + 4vw, 7rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      transparent 58%,
+      color-mix(in srgb, var(--naranja) 70%, transparent) 60% 66%,
+      color-mix(in srgb, var(--naranja) 25%, transparent) 70%,
+      transparent 72%
+    );
+    color: var(--vivo);
+    font-family: var(--fuente-titulos);
+    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem);
+    font-weight: 800;
+    rotate: -12deg;
+  }
+  /* Sobre crema el número va en tinta (el naranja no llega al contraste). */
+  .pizarra .aro {
+    color: var(--texto);
+  }
+
   /* Botones de la receta (portada y paso 4). */
   .boton {
     display: inline-flex;
@@ -226,8 +252,7 @@
   }
 }
 
-/* Transiciones entre páginas (View Transitions nativas, sin JS). La
-   columna del estudio tiene nombre propio y se queda quieta. */
+/* Transiciones entre páginas (View Transitions nativas, sin JS). */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;

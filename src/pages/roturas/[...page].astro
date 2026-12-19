@@ -7,6 +7,7 @@
 import type { GetStaticPaths } from "astro";
 import { getCollection, render } from "astro:content";
 import DeskLayout from "../../layouts/DeskLayout.astro";
+import PaginaBanda from "../../components/PaginaBanda.astro";
 import { isPublished, shortHash } from "../../lib/log";
 import { formatDate, isoDate } from "../../lib/format";
 
@@ -28,10 +29,17 @@ const roturas = await Promise.all(
 <DeskLayout
   title="Roturas"
   description="Lo que se rompió en el estudio, por qué pasó y cómo se arregló."
-  foco="caja"
 >
-  <h1>Roturas</h1>
-  <p class="intro">Lo que se rompió, por qué pasó y cómo se arregló.</p>
+  <PaginaBanda
+    slot="banda"
+    aro="3"
+    etiqueta="Paso 3 de 4 · Servir"
+    titulo="Roturas"
+    nota="(se quemó)"
+    foco="caja"
+  >
+    <p>Lo que se rompió, por qué pasó y cómo se arregló.</p>
+  </PaginaBanda>
 
   <ol class="lista" role="list">
     {roturas.map(({ entry, Content }) => (
@@ -56,10 +64,6 @@ const roturas = await Promise.all(
 </DeskLayout>
 
 <style>
-  .intro {
-    color: var(--texto-suave);
-    margin-block: var(--espacio-2) var(--espacio-8);
-  }
   .lista {
     padding: 0;
     list-style: none;

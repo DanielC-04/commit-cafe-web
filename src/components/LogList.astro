@@ -1,25 +1,29 @@
 ---
-/* Lista de filas del log, con un mensaje honesto si está vacía. */
-import LogRow from "./LogRow.astro";
+/*
+  Lista del log: las comandas sobre la barra, en una rejilla que pone
+  tantas columnas como caben. Si está vacía, un mensaje honesto.
+*/
+import Comanda from "./Comanda.astro";
 import type { LogEntry } from "../lib/log";
 
 interface Props {
   entries: LogEntry[];
-  level?: 2 | 3;
+  /** La más nueva de todo el log lleva el tipo en naranja. */
+  primeraEsNueva?: boolean;
   vacio?: string;
 }
 
 const {
   entries,
-  level = 2,
+  primeraEsNueva = false,
   vacio = "Todavía no hay entradas publicadas. El primer commit está en camino.",
 } = Astro.props;
 ---
 
 {entries.length > 0 ? (
-  <ul class="log" role="list">
-    {entries.map((entry) => (
-      <LogRow entry={entry} level={level} />
+  <ul class="comandas" role="list">
+    {entries.map((entry, i) => (
+      <Comanda entry={entry} nivel={2} nueva={primeraEsNueva && i === 0} />
     ))}
   </ul>
 ) : (
@@ -27,16 +31,17 @@ const {
 )}
 
 <style>
-  .log {
-    padding: 0;
+  .comandas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+    /* El hueco de arriba deja sitio a la pinza de cada comanda. */
+    gap: var(--espacio-12) var(--espacio-6);
+    align-items: start;
+    padding: var(--espacio-4) 0 0;
     list-style: none;
-    /* Con cientos de filas, el navegador solo dibuja las visibles. */
-    content-visibility: auto;
-    contain-intrinsic-size: auto 40rem;
   }
   .vacio {
     padding-block: var(--espacio-8);
-    border-block-start: 1px solid var(--superficie);
     color: var(--texto-suave);
   }
 </style>

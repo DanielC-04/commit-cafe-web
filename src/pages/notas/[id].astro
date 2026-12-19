@@ -3,6 +3,7 @@
 import type { GetStaticPaths } from "astro";
 import { getCollection, render } from "astro:content";
 import DeskLayout from "../../layouts/DeskLayout.astro";
+import PaginaBanda from "../../components/PaginaBanda.astro";
 import { isPublished } from "../../lib/log";
 import { formatDate, isoDate } from "../../lib/format";
 
@@ -18,39 +19,37 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 ---
 
-<DeskLayout
-  title={post.data.title}
-  description={post.data.summary}
-  foco="monitor"
->
-  <a href="/log" class="volver">
-    Volver al log
-  </a>
-  <article>
-    <h1>{post.data.title}</h1>
-    <p class="meta">
+<DeskLayout title={post.data.title} description={post.data.summary}>
+  <PaginaBanda
+    slot="banda"
+    aro="2"
+    etiqueta="Paso 2 de 4 · Filtrar"
+    titulo={post.data.title}
+    foco="monitor"
+  >
+    <p>
       Nota ·{" "}
       <time datetime={isoDate(post.data.publishedAt)}>
         {formatDate(post.data.publishedAt)}
       </time>
     </p>
-    <div class="cuerpo">
-      <Content />
-    </div>
+  </PaginaBanda>
+
+  <article class="cuerpo">
+    <Content />
   </article>
+  <p class="volver">
+    <a href="/log">Volver al log</a>
+  </p>
 </DeskLayout>
 
 <style>
   .volver {
+    margin-block-start: var(--espacio-12);
     font-weight: 500;
   }
-  article h1 {
-    margin-block-start: var(--espacio-8);
-  }
-  .meta {
-    margin-block: var(--espacio-2) var(--espacio-8);
-    color: var(--texto-suave);
-    font-size: var(--texto-sm);
+  .cuerpo {
+    max-inline-size: 62ch;
   }
   .cuerpo :global(p) {
     font-size: 1.125rem;

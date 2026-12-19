@@ -1,6 +1,6 @@
 /*
-  Datos del estudio 3D (spec 7.1 y 7.2). Los usan la columna del estudio y
-  la portada del inicio, así que se calculan aquí una sola vez por página.
+  Datos del estudio 3D (spec 7.1 y 7.2). Los usa la
+  portada del inicio y se calculan aquí una sola vez.
   Viajan a la escena en un atributo data-escena (no en un <script> en
   línea) para no chocar con la CSP.
 */

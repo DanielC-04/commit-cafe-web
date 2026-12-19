@@ -7,20 +7,12 @@
   comanda cada vez, para quien usa un ratón sin scroll lateral.
 */
 import PasoCabecera from "./PasoCabecera.astro";
-import { getLog, KIND_LABELS } from "../../lib/log";
-import { INFO_TEMAS } from "../../lib/temas";
-import { formatDate, isoDate } from "../../lib/format";
+import Comanda from "../Comanda.astro";
+import { getLog } from "../../lib/log";
 
 const ULTIMAS = 8;
 const log = await getLog();
 const comandas = log.slice(0, ULTIMAS);
-
-const PLATAFORMAS = {
-  youtube: "YouTube",
-  tiktok: "TikTok",
-  instagram: "Instagram",
-  web: "",
-};
 ---
 
 <section class="paso" id="paso-2" aria-labelledby="t-paso-2">
@@ -48,35 +40,9 @@ const PLATAFORMAS = {
     ) : (
       <div class="riel" data-riel>
         <ol class="riel__lista" tabindex="0" aria-label="Últimas publicaciones">
-          {comandas.map((e, i) => {
-            const destino = e.external ? PLATAFORMAS[e.platform] : "";
-            return (
-              <li class:list={["ticket", { "ticket--nuevo": i === 0 }]}>
-                <p class="ticket__cab">
-                  <code>#{e.hash}</code>
-                  <time datetime={isoDate(e.publishedAt)}>
-                    {formatDate(e.publishedAt)}
-                  </time>
-                </p>
-                {e.tema && (
-                  <p class="ticket__mesa">Mesa: {INFO_TEMAS[e.tema].nombre}</p>
-                )}
-                <h3>
-                  <a href={e.url} rel={e.external ? "noopener" : undefined}>
-                    {e.title}
-                    {destino && (
-                      <span class="visually-hidden"> (en {destino})</span>
-                    )}
-                  </a>
-                </h3>
-                {e.summary && <p class="ticket__resumen">{e.summary}</p>}
-                <p class="ticket__pie">
-                  <span class="ticket__tipo">{KIND_LABELS[e.kind]}</span>
-                  {destino && <span>en {destino}</span>}
-                </p>
-              </li>
-            );
-          })}
+          {comandas.map((e, i) => (
+            <Comanda entry={e} nivel={3} nueva={i === 0} />
+          ))}
         </ol>
         <div class="riel__controles" hidden data-controles>
           <button type="button" data-mover="-1">
@@ -165,86 +131,16 @@ const PLATAFORMAS = {
     outline-offset: -3px;
   }
 
-  .ticket {
-    position: relative;
+  /* Cada comanda (Comanda.astro) ocupa un hueco fijo del riel. */
+  .riel__lista > :global(.comanda) {
     flex: 0 0 min(17.5rem, 78vw);
     scroll-snap-align: start;
-    padding: var(--espacio-6) var(--espacio-5) var(--espacio-5);
-    background: var(--crema);
-    color: var(--carbon);
-    /* Sobre crema el foco va en carbón (spec 7). */
-    --foco: var(--carbon);
-    transform-origin: top center;
-  }
-  /* La pinza que sujeta la comanda. */
-  .ticket::before {
-    content: "";
-    position: absolute;
-    inset-block-start: -0.875rem;
-    inset-inline-start: 50%;
-    inline-size: 2.125rem;
-    block-size: 1.125rem;
-    margin-inline-start: -1.0625rem;
-    border: 2px solid var(--tinta-apagada);
-    border-radius: 0.25rem;
-    background: var(--crema-apagada);
-  }
-  .ticket p {
-    color: var(--tinta-apagada);
-    font-size: var(--texto-sm);
   }
   .ticket--vacio {
     flex-basis: min(24rem, 100%);
-    font-size: var(--texto-base);
-  }
-
-  .ticket__cab,
-  .ticket__pie {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--espacio-2);
-  }
-  .ticket__cab {
-    padding-block-end: var(--espacio-2);
-    border-block-end: 1px dashed var(--tinta-apagada);
-  }
-  .ticket__mesa {
-    margin-block-start: var(--espacio-3);
-  }
-  .ticket h3 {
-    margin-block: var(--espacio-1) var(--espacio-2);
-    font-size: 1.25rem;
-    line-height: 1.15;
-  }
-  .ticket h3 a {
-    text-decoration: none;
-  }
-  /* Toda la comanda es clicable. */
-  .ticket h3 a::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-  }
-  .ticket:hover h3 a,
-  .ticket h3 a:focus-visible {
-    text-decoration: underline;
-    text-decoration-color: var(--naranja);
-    text-decoration-thickness: 0.12em;
-  }
-  .ticket__pie {
-    margin-block-start: var(--espacio-4);
-    padding-block-start: var(--espacio-2);
-    border-block-start: 1px dashed var(--tinta-apagada);
-  }
-  .ticket__tipo {
-    padding-inline: var(--espacio-2);
-    border-radius: 0.25rem;
-    background: var(--carbon);
-    color: var(--crema);
-  }
-  .ticket--nuevo .ticket__tipo {
-    background: var(--naranja);
-    color: var(--carbon);
+    padding: var(--espacio-6) var(--espacio-5);
+    background: var(--crema);
+    color: var(--tinta-apagada);
   }
 
   .riel__controles {
@@ -281,17 +177,6 @@ const PLATAFORMAS = {
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .ticket {
-      transition: rotate 0.5s ease-out;
-    }
-    .ticket:hover,
-    .ticket:focus-within {
-      rotate: -3deg;
-    }
-    .ticket:nth-child(even):hover,
-    .ticket:nth-child(even):focus-within {
-      rotate: 3deg;
-    }
     /* Las comandas "se cuelgan" al entrar en pantalla (solo mejora). */
     @supports ((animation-timeline: view()) and (animation-range: entry)) {
       @keyframes colgar {
@@ -301,7 +186,7 @@ const PLATAFORMAS = {
           rotate: -8deg;
         }
       }
-      .ticket {
+      .riel__lista > :global(.comanda) {
         /* Longhands, no el atajo `animation`: el minificador mete el timeline
            dentro del atajo y Chrome descarta la declaración entera. */
         animation-name: colgar;

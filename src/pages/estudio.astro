@@ -4,9 +4,13 @@
 */
 import { getEntry } from "astro:content";
 import DeskLayout from "../layouts/DeskLayout.astro";
+import PaginaBanda from "../components/PaginaBanda.astro";
 import { POR_COMPLETAR } from "../site";
 
-const estudio = await getEntry("estudio", "estudio");
+const [estudio, ahora] = await Promise.all([
+  getEntry("estudio", "estudio"),
+  getEntry("now", "estudio"),
+]);
 // Si falta el archivo, mejor que el build falle con un mensaje claro.
 if (!estudio) throw new Error("Falta src/content/estudio.json");
 const { data } = estudio;
@@ -18,16 +22,35 @@ const parrafos = data.presentacion
 <DeskLayout
   title="Estudio"
   description="Quién está detrás de Commit&Cafe, con qué trabaja y cómo se hace cada video."
-  foco="general"
 >
-  <div class="prosa">
-    <h1>El estudio</h1>
+  <PaginaBanda
+    slot="banda"
+    aro="&"
+    etiqueta="Detrás de la barra"
+    titulo="El estudio"
+    nota="(quién prepara)"
+  >
     <p>
       Commit&Cafe es un canal en español sobre desarrollo de software, contado
       desde adentro: lo que se construye, lo que se rompe y lo que se aprende en
       el camino. Esta web es su mesa de trabajo y crece con cada commit.
     </p>
+  </PaginaBanda>
 
+  {/* El estado "Ahora" (src/content/now.json, editable en el panel). */}
+  <aside class="ahora" aria-labelledby="t-ahora">
+    <p id="t-ahora" class="ahora__titulo">
+      Ahora
+    </p>
+    <p>
+      Construyendo: <b>{ahora?.data.building ?? POR_COMPLETAR}</b>
+    </p>
+    <p>
+      Último commit: <b>{ahora?.data.lastCommit ?? POR_COMPLETAR}</b>
+    </p>
+  </aside>
+
+  <div class="prosa">
     <h2>Quién soy</h2>
     {data.nombre || parrafos?.length ? (
       <>
@@ -82,3 +105,34 @@ const parrafos = data.presentacion
     )}
   </div>
 </DeskLayout>
+
+<style>
+  /* Una nota de papel pegada en la pared del estudio. */
+  .ahora {
+    display: grid;
+    gap: var(--espacio-1);
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    margin-block-end: var(--espacio-4);
+    padding: var(--espacio-4) var(--espacio-6);
+    background: var(--crema);
+    color: var(--tinta-apagada);
+    --foco: var(--carbon);
+    rotate: -1.5deg;
+  }
+  .ahora b {
+    color: var(--carbon);
+    font-weight: 600;
+  }
+  .ahora__titulo {
+    color: var(--carbon);
+    font-family: var(--fuente-mano);
+    font-size: var(--titulo-3);
+    font-weight: 600;
+    line-height: 1;
+  }
+  /* El primer h2 de la prosa no necesita tanto aire tras la nota. */
+  .prosa > :global(h2:first-child) {
+    margin-block-start: var(--espacio-8);
+  }
+</style>
