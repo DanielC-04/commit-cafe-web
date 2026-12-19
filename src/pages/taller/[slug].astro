@@ -1,15 +1,19 @@
 ---
 /*
-  Página de proyecto (boceto-web.html, "Página de proyecto").
-  El relato viene del cuerpo MDX (Por qué lo hice / Qué se rompió /
-  Qué aprendí); el devlog del proyecto va debajo.
+  Página de proyecto (spec 7.2, boceto paginas-internas.html, propuesta B).
+  - Banda con el título y la frase.
+  - La ficha: la etiqueta de la bolsa de café del proyecto (lote, origen,
+    tueste, desde) con sus enlaces. En escritorio se queda fija al lado.
+  - El relato viene del cuerpo MDX (Por qué lo hice / Qué se rompió /
+    Qué aprendí); el devlog del proyecto va debajo.
 */
 import type { GetStaticPaths } from "astro";
 import { getCollection, render } from "astro:content";
 import DeskLayout from "../../layouts/DeskLayout.astro";
 import PaginaBanda from "../../components/PaginaBanda.astro";
 import { isPublished, shortHash } from "../../lib/log";
-import { STATUS_LABELS, formatDate, isoDate } from "../../lib/format";
+import { formatDate, isoDate } from "../../lib/format";
+import { TUESTE, lotes } from "../../lib/tueste";
 import { SITE } from "../../site";
 
 export const getStaticPaths = (async () => {
@@ -17,10 +21,12 @@ export const getStaticPaths = (async () => {
     getCollection("projects", isPublished),
     getCollection("devlog", isPublished),
   ]);
+  const lotesPorId = lotes(projects);
   return projects.map((project) => ({
     params: { slug: project.id },
     props: {
       project,
+      lote: lotesPorId.get(project.id)!,
       devlog: devlog
         .filter((d) => d.data.project.id === project.id)
         .sort(
@@ -30,7 +36,7 @@ export const getStaticPaths = (async () => {
   }));
 }) satisfies GetStaticPaths;
 
-const { project, devlog } = Astro.props;
+const { project, lote, devlog } = Astro.props;
 const { data } = project;
 const { Content } = await render(project);
 const entradas = await Promise.all(
@@ -58,8 +64,6 @@ const jsonLd = {
 ---
 
 <DeskLayout title={data.title} description={data.tagline} jsonLd={jsonLd}>
-  {/* La ficha completa del proyecto (la etiqueta de la bolsa) llega en el
-      siguiente PR; por ahora, la banda con el título y la frase. */}
   <PaginaBanda
     slot="banda"
     aro="3"
@@ -70,118 +74,157 @@ const jsonLd = {
     <p>{data.tagline}</p>
   </PaginaBanda>
 
-  <a href="/taller" class="volver">
-    Volver al taller
-  </a>
-
-  <p class="estado">
-    <span
-      class:list={["punto", { "punto--vivo": data.status === "building" }]}
-      aria-hidden="true"
-    ></span>
-    {STATUS_LABELS[data.status]}
-  </p>
-  <ul class="enlaces" role="list">
-    {enlaces.map((e) => (
-      <li>
-        <a href={e.href} class="boton" rel="noopener">
-          {e.label}
-        </a>
-      </li>
-    ))}
-  </ul>
-
-  <p class="meta">
-    Empezó el{" "}
-    <time datetime={isoDate(data.startedAt)}>{formatDate(data.startedAt)}</time>
-    .
-    {data.stack.length > 0 && (
-      <>
-        Stack: <code>{data.stack.join(", ")}</code>
-      </>
-    )}
-  </p>
-
-  <div class="relato">
-    <Content />
-  </div>
-
-  {entradas.length > 0 && (
-    <section class="devlog">
-      <h2>Devlog</h2>
-      <ol class="devlog__lista" role="list">
-        {entradas.map(({ entry, Content: Cuerpo }) => (
-          <li id={entry.id} class="devlog__entrada">
-            <code class="hash">{shortHash(`devlog/${entry.id}`)}</code>
-            <div>
-              <h3>{entry.data.title}</h3>
-              <time datetime={isoDate(entry.data.publishedAt)}>
-                {formatDate(entry.data.publishedAt)}
-              </time>
-              <div class="devlog__cuerpo">
-                <Cuerpo />
-              </div>
-            </div>
+  <div class="proyecto">
+    {/* La etiqueta de la bolsa: los datos del proyecto de un vistazo. */}
+    <aside class="ficha" aria-labelledby="t-ficha">
+      <img
+        class="ficha__marca"
+        src="/brand/monocromo_oscuro.svg"
+        alt=""
+        width="44"
+        height="44"
+      />
+      <h2 id="t-ficha" class="ficha__titulo">
+        Lote {lote} <span class="ficha__nota">(nota de cata)</span>
+      </h2>
+      <dl>
+        {data.stack.length > 0 && (
+          <>
+            <dt>Origen</dt>
+            <dd>{data.stack.join(" + ")}</dd>
+          </>
+        )}
+        <dt>Tueste</dt>
+        <dd>{TUESTE[data.status]}</dd>
+        <dt>Desde</dt>
+        <dd>
+          <time datetime={isoDate(data.startedAt)}>
+            {formatDate(data.startedAt)}
+          </time>
+        </dd>
+      </dl>
+      <ul class="ficha__enlaces" role="list">
+        {enlaces.map((e, i) => (
+          <li>
+            <a
+              href={e.href}
+              class:list={["boton", { "boton--linea": i > 0 }]}
+              rel="noopener"
+            >
+              {e.label}
+            </a>
           </li>
         ))}
-      </ol>
-    </section>
-  )}
+      </ul>
+    </aside>
+
+    <div class="proyecto__texto">
+      <div class="relato">
+        <Content />
+      </div>
+
+      {entradas.length > 0 && (
+        <section class="devlog" aria-labelledby="t-devlog">
+          <h2 id="t-devlog">
+            Devlog <span class="devlog__nota">(del lote {lote})</span>
+          </h2>
+          <ol class="devlog__lista" role="list">
+            {entradas.map(({ entry, Content: Cuerpo }) => (
+              <li id={entry.id} class="devlog__entrada">
+                <code class="hash">{shortHash(`devlog/${entry.id}`)}</code>
+                <div>
+                  <h3>{entry.data.title}</h3>
+                  <time datetime={isoDate(entry.data.publishedAt)}>
+                    {formatDate(entry.data.publishedAt)}
+                  </time>
+                  <div class="devlog__cuerpo">
+                    <Cuerpo />
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      <p class="volver">
+        <a href="/taller">Volver al taller</a>
+      </p>
+    </div>
+  </div>
 </DeskLayout>
 
 <style>
-  .volver {
-    font-weight: 500;
+  .proyecto {
+    display: grid;
+    gap: var(--espacio-12);
   }
-  .estado {
-    display: flex;
-    align-items: center;
-    gap: var(--espacio-2);
-    margin-block: var(--espacio-8) var(--espacio-4);
-    color: var(--texto-suave);
-    font-weight: 500;
+  .proyecto__texto {
+    min-inline-size: 0;
   }
-  .punto {
-    inline-size: 0.55rem;
-    block-size: 0.55rem;
-    border-radius: 50%;
-    background: var(--crema-apagada);
+
+  /* La etiqueta de la bolsa (como las del paso 3, en grande). */
+  .ficha {
+    display: grid;
+    justify-items: center;
+    gap: var(--espacio-3);
+    max-inline-size: 24rem;
+    padding: var(--espacio-8) var(--espacio-6);
+    border-radius: 50% / 12%;
+    background: var(--crema);
+    color: var(--carbon);
+    /* Sobre crema el foco va en carbón (spec 7). */
+    --foco: var(--carbon);
+    text-align: center;
   }
-  .punto--vivo {
-    background: var(--naranja);
+  .ficha__titulo {
+    font-size: var(--titulo-3);
+    font-weight: 800;
+    line-height: 1.1;
   }
-  .enlaces {
+  .ficha__nota {
+    display: block;
+    color: var(--tinta-apagada);
+    font-family: var(--fuente-mano);
+    font-size: 1.15em;
+    font-weight: 600;
+  }
+  .ficha dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--espacio-1) var(--espacio-3);
+    font-size: var(--texto-sm);
+    text-align: start;
+  }
+  .ficha dt {
+    color: var(--tinta-apagada);
+  }
+  .ficha dd {
+    font-weight: 600;
+  }
+  .ficha__enlaces {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--espacio-3);
+    justify-content: center;
+    gap: var(--espacio-2);
+    margin-block-start: var(--espacio-2);
     padding: 0;
     list-style: none;
   }
-  .boton {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: var(--objetivo-tactil);
-    padding-inline: var(--espacio-5);
-    border: 1px solid var(--crema);
-    border-radius: 6px;
-    font-weight: 500;
-    text-decoration: none;
+  /* El botón de línea, sobre crema, va en carbón. */
+  .ficha .boton--linea {
+    color: var(--carbon);
+    box-shadow: inset 0 0 0 1px var(--tinta-apagada);
   }
-  .boton:hover {
-    border-color: var(--naranja);
-    color: var(--naranja);
-  }
-  .meta {
-    margin-block-start: var(--espacio-4);
-    color: var(--texto-suave);
-    font-size: var(--texto-sm);
+  .ficha .boton--linea:hover {
+    box-shadow: inset 0 0 0 2px var(--carbon);
   }
 
-  .relato {
-    margin-block-start: var(--espacio-8);
-  }
   .relato :global(h2) {
     margin-block: var(--espacio-12) var(--espacio-3);
+  }
+  .relato > :global(h2:first-child) {
+    margin-block-start: 0;
   }
   .relato :global(p) {
     font-size: 1.125rem;
@@ -198,6 +241,12 @@ const jsonLd = {
   .devlog h2 {
     margin-block-end: var(--espacio-4);
   }
+  .devlog__nota {
+    color: var(--vivo);
+    font-family: var(--fuente-mano);
+    font-size: 0.85em;
+    font-weight: 600;
+  }
   .devlog__lista {
     padding: 0;
     list-style: none;
@@ -207,8 +256,8 @@ const jsonLd = {
     grid-template-columns: 5.5rem 1fr;
     gap: var(--espacio-6);
     padding-block: var(--espacio-6);
-    border-block-start: 1px solid var(--superficie);
-    scroll-margin-block-start: var(--espacio-8);
+    border-block-start: 1px dashed var(--tinta-apagada);
+    scroll-margin-block-start: calc(var(--alto-barra) + var(--espacio-8));
   }
   .devlog__entrada:target h3 {
     text-decoration: underline var(--naranja) 2px;
@@ -221,5 +270,35 @@ const jsonLd = {
   }
   .devlog__cuerpo {
     margin-block-start: var(--espacio-2);
+  }
+
+  .volver {
+    margin-block-start: var(--espacio-12);
+    font-weight: 500;
+  }
+
+  @media (max-width: 40rem) {
+    .devlog__entrada {
+      grid-template-columns: 1fr;
+      gap: var(--espacio-1);
+    }
+  }
+
+  /* Escritorio: relato a la izquierda y la ficha fija a la derecha. */
+  @media (min-width: 60rem) {
+    .proyecto {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+      align-items: start;
+    }
+    .ficha {
+      grid-column: 2;
+      grid-row: 1;
+      position: sticky;
+      inset-block-start: calc(var(--alto-barra) + var(--espacio-6));
+    }
+    .proyecto__texto {
+      grid-column: 1;
+      grid-row: 1;
+    }
   }
 </style>

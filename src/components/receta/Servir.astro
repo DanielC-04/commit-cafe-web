@@ -12,6 +12,7 @@ import { getImage } from "astro:assets";
 import PasoCabecera from "./PasoCabecera.astro";
 import { getLog, isPublished } from "../../lib/log";
 import { formatDate, isoDate } from "../../lib/format";
+import { TUESTE, lotes } from "../../lib/tueste";
 import { POR_COMPLETAR } from "../../site";
 
 const [log, proyectos] = await Promise.all([
@@ -38,21 +39,7 @@ if (video) {
   }
 }
 
-/* Tueste = estado del proyecto, contado como café. */
-const TUESTE = {
-  idea: "grano verde",
-  building: "en el horno",
-  shipped: "listo para servir",
-  paused: "reposando",
-  broken: "se quemó",
-} as const;
-
-// Lote 001 es el primer proyecto que se empezó.
-const lotes = new Map(
-  [...proyectos]
-    .sort((a, b) => a.data.startedAt.getTime() - b.data.startedAt.getTime())
-    .map((p, i) => [p.id, String(i + 1).padStart(3, "0")]),
-);
+const lotesPorId = lotes(proyectos);
 const bolsas = [...proyectos].sort(
   (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime(),
 );
@@ -136,7 +123,7 @@ const bolsas = [...proyectos].sort(
               <dd>{TUESTE[p.data.status]}</dd>
             </dl>
           </div>
-          <span class="bolsa__lote">lote {lotes.get(p.id)}</span>
+          <span class="bolsa__lote">lote {lotesPorId.get(p.id)}</span>
         </li>
       ))}
       <li class="bolsa bolsa--vacia">
