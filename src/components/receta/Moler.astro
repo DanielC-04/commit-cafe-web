@@ -1,0 +1,197 @@
+---
+/*
+  Paso 1 · Moler (spec 7.2): los temas del canal como una carta de granos.
+  Cada grano enlaza a /log/tema/<tema> solo si ese tema ya tiene entradas
+  (puerta de contenido); si no, se muestra sin enlace y lo dice.
+*/
+import PasoCabecera from "./PasoCabecera.astro";
+import { getLog, facets } from "../../lib/log";
+import { TEMAS, INFO_TEMAS } from "../../lib/temas";
+
+const { temas: conEntradas } = facets(await getLog());
+---
+
+<section class="paso pizarra" id="paso-1" aria-labelledby="t-paso-1">
+  <div class="paso__ancho">
+    <PasoCabecera
+      numero={1}
+      nombre="Moler"
+      idTitulo="t-paso-1"
+      titulo="Elige el grano"
+      nota="(el tema)"
+    />
+    <p class="paso__intro">
+      Tres orígenes en la carta. Cada video, nota o proyecto sale de uno de
+      ellos, y puedes pedir solo el que te apetezca.
+    </p>
+
+    <ul class="granos" role="list">
+      {TEMAS.map((tema) => {
+        const info = INFO_TEMAS[tema];
+        const activo = conEntradas.includes(tema);
+        return (
+          <li class="grano" data-tema={tema}>
+            <span class="grano__icono" aria-hidden="true" />
+            <h3>
+              {activo ? (
+                <a href={`/log/tema/${tema}`}>{info.nombre}</a>
+              ) : (
+                info.nombre
+              )}
+            </h3>
+            <p class="grano__notas">
+              Notas de cata: <em>{info.notas}</em>
+              {!activo && (
+                <span class="grano__pronto"> · Aún sin publicaciones</span>
+              )}
+            </p>
+            <div class="intensidad">
+              <span class="intensidad__puntos" aria-hidden="true">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <i class:list={{ lleno: n <= info.tueste.nivel }} />
+                ))}
+              </span>
+              <span>{info.tueste.nombre}</span>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .granos {
+    padding: 0;
+    list-style: none;
+    border-block-start: 2px solid var(--texto);
+  }
+  .grano {
+    position: relative;
+    display: grid;
+    grid-template-columns: 4rem 1fr auto;
+    gap: var(--espacio-2) var(--espacio-6);
+    align-items: center;
+    padding: var(--espacio-8) var(--espacio-2);
+    border-block-end: 1px solid
+      color-mix(in srgb, var(--texto) 18%, transparent);
+  }
+  .grano:has(a):hover,
+  .grano:focus-within {
+    background: var(--superficie);
+  }
+
+  /* El grano de café, hecho con CSS. Cada tema tiene su tueste. */
+  .grano__icono {
+    grid-row: span 2;
+    justify-self: center;
+    position: relative;
+    inline-size: 2.5rem;
+    block-size: 3.375rem;
+    border-radius: 50%;
+    background: var(--tueste, var(--carbon));
+    rotate: 25deg;
+  }
+  .grano__icono::after {
+    content: "";
+    position: absolute;
+    inset: 0.5rem 50% 0.5rem auto;
+    inline-size: 3px;
+    border-radius: 3px;
+    background: var(--crema);
+    rotate: 8deg;
+  }
+  .grano[data-tema="ciencia"] {
+    --tueste: var(--tinta-apagada);
+  }
+  .grano[data-tema="historia"] {
+    --tueste: var(--naranja);
+  }
+
+  .grano h3 {
+    font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.2rem);
+    line-height: 1.1;
+  }
+  .grano h3 a {
+    text-decoration: none;
+  }
+  /* Todo el grano es clicable (el enlace se estira sobre la fila). */
+  .grano h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .grano h3 a:hover,
+  .grano h3 a:focus-visible {
+    text-decoration: underline;
+    text-decoration-color: var(--naranja);
+    text-decoration-thickness: 0.12em;
+  }
+
+  .grano__notas {
+    color: var(--texto-suave);
+  }
+  .grano__notas em {
+    color: var(--texto);
+    font-family: var(--fuente-mano);
+    font-size: 1.3rem;
+    font-style: normal;
+  }
+
+  .intensidad {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    display: grid;
+    justify-items: end;
+    gap: var(--espacio-2);
+    color: var(--texto-suave);
+    font-size: var(--texto-sm);
+  }
+  .intensidad__puntos {
+    display: flex;
+    gap: 0.3rem;
+  }
+  .intensidad__puntos i {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    border: 2px solid var(--texto);
+    border-radius: 50%;
+  }
+  .intensidad__puntos i.lleno {
+    background: var(--texto);
+  }
+
+  @media (max-width: 40rem) {
+    .grano {
+      grid-template-columns: 3rem 1fr;
+    }
+    .intensidad {
+      grid-column: 2;
+      grid-row: auto;
+      justify-items: start;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .grano__icono {
+      transition: rotate 0.6s ease-out;
+    }
+    .grano:has(a):hover .grano__icono {
+      rotate: 205deg;
+    }
+    /* Asoman al entrar en pantalla (solo mejora: sin soporte, ya se ven). */
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      @keyframes asomar {
+        from {
+          opacity: 0;
+          translate: 0 2.5rem;
+        }
+      }
+      .grano {
+        animation: asomar auto ease-out backwards;
+        animation-timeline: view();
+        animation-range: entry 0% entry 60%;
+      }
+    }
+  }
+</style>
