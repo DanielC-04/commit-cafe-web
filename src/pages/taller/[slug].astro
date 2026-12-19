@@ -7,6 +7,7 @@
 import type { GetStaticPaths } from "astro";
 import { getCollection, render } from "astro:content";
 import DeskLayout from "../../layouts/DeskLayout.astro";
+import PaginaBanda from "../../components/PaginaBanda.astro";
 import { isPublished, shortHash } from "../../lib/log";
 import { STATUS_LABELS, formatDate, isoDate } from "../../lib/format";
 import { SITE } from "../../site";
@@ -56,12 +57,19 @@ const jsonLd = {
 };
 ---
 
-<DeskLayout
-  title={data.title}
-  description={data.tagline}
-  foco="estante"
-  jsonLd={jsonLd}
->
+<DeskLayout title={data.title} description={data.tagline} jsonLd={jsonLd}>
+  {/* La ficha completa del proyecto (la etiqueta de la bolsa) llega en el
+      siguiente PR; por ahora, la banda con el título y la frase. */}
+  <PaginaBanda
+    slot="banda"
+    aro="3"
+    etiqueta="Paso 3 de 4 · Servir"
+    titulo={data.title}
+    foco="estante"
+  >
+    <p>{data.tagline}</p>
+  </PaginaBanda>
+
   <a href="/taller" class="volver">
     Volver al taller
   </a>
@@ -73,9 +81,6 @@ const jsonLd = {
     ></span>
     {STATUS_LABELS[data.status]}
   </p>
-  <h1>{data.title}</h1>
-  <p class="frase">{data.tagline}</p>
-
   <ul class="enlaces" role="list">
     {enlaces.map((e) => (
       <li>
@@ -132,7 +137,7 @@ const jsonLd = {
     display: flex;
     align-items: center;
     gap: var(--espacio-2);
-    margin-block: var(--espacio-8) var(--espacio-3);
+    margin-block: var(--espacio-8) var(--espacio-4);
     color: var(--texto-suave);
     font-weight: 500;
   }
@@ -144,12 +149,6 @@ const jsonLd = {
   }
   .punto--vivo {
     background: var(--naranja);
-  }
-  .frase {
-    margin-block: var(--espacio-3) var(--espacio-6);
-    color: var(--texto-suave);
-    font-size: var(--texto-lg);
-    max-inline-size: 48ch;
   }
   .enlaces {
     display: flex;

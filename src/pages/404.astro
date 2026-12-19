@@ -1,22 +1,31 @@
 ---
 /* 404 útil: dice qué pasó y ofrece salidas (spec 6). En el estudio, la taza se volcó. */
 import DeskLayout from "../layouts/DeskLayout.astro";
+import PaginaBanda from "../components/PaginaBanda.astro";
 ---
 
 <DeskLayout
   title="Página no encontrada"
   description="Esta página no existe o cambió de dirección."
   noindex
-  tazaVolcada
 >
-  <p class="codigo">
-    <code>error: pathspec did not match any file(s)</code>
-  </p>
-  <h1>Esta página no existe</h1>
-  <p class="texto">
-    Puede que la dirección tenga un error o que el contenido se haya movido. Se
-    nos volcó el café, pero el resto del estudio sigue en su sitio.
-  </p>
+  <PaginaBanda
+    slot="banda"
+    aro="&"
+    etiqueta="Error 404"
+    titulo="Esta página no existe"
+    nota="(se volcó el café)"
+    tazaVolcada
+  >
+    <p>
+      <code>error: pathspec did not match any file(s)</code>
+    </p>
+    <p>
+      Puede que la dirección tenga un error o que el contenido se haya movido.
+      Se nos volcó el café, pero el resto del estudio sigue en su sitio.
+    </p>
+  </PaginaBanda>
+
   <ul class="salidas" role="list">
     <li>
       <a href="/">Volver al inicio</a>
@@ -28,14 +37,6 @@ import DeskLayout from "../layouts/DeskLayout.astro";
 </DeskLayout>
 
 <style>
-  .codigo {
-    color: var(--texto-suave);
-    margin-block-end: var(--espacio-4);
-  }
-  .texto {
-    margin-block: var(--espacio-4) var(--espacio-6);
-    color: var(--texto-suave);
-  }
   .salidas {
     display: flex;
     flex-wrap: wrap;

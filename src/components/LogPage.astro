@@ -1,46 +1,49 @@
 ---
 /*
-  Página de log reutilizable: la usan /log, /log/tipo/… y /log/etiqueta/…
-  Recibe una página ya paginada y muestra título, filtros, filas y
-  enlaces de paginación.
+  Página de log reutilizable: la usan /log, /log/tipo/…, /log/tema/… y
+  /log/etiqueta/… (spec 7.2, paso 2 "Filtrar"). Banda con el título,
+  las mesas para filtrar, las comandas y la paginación.
 */
 import type { Page } from "astro";
 import DeskLayout from "../layouts/DeskLayout.astro";
+import PaginaBanda from "./PaginaBanda.astro";
 import LogList from "./LogList.astro";
-import KindFilters from "./KindFilters.astro";
+import LogFiltros from "./LogFiltros.astro";
 import Pagination from "./Pagination.astro";
-import type { LogEntry, LogKind } from "../lib/log";
+import { getLog, facets, type LogEntry, type LogKind } from "../lib/log";
+import type { Tema } from "../lib/temas";
 
 interface Props {
   page: Page<LogEntry>;
   title: string;
+  /** Nota a mano después del título. */
+  nota?: string;
   description: string;
-  kinds: LogKind[];
-  activeKind?: LogKind;
+  /** Filtro activo (ninguno = todo el log). */
+  tipo?: LogKind;
+  tema?: Tema;
 }
 
-const { page, title, description, kinds, activeKind } = Astro.props;
+const { page, title, nota, description, tipo, tema } = Astro.props;
+const { kinds, temas } = facets(await getLog());
 const sufijo = page.currentPage > 1 ? ` (página ${page.currentPage})` : "";
+// Solo en la primera página del log completo, la primera es la más nueva.
+const todo = !tipo && !tema && page.currentPage === 1;
 ---
 
-<DeskLayout
-  title={`${title}${sufijo}`}
-  description={description}
-  foco="monitor"
->
-  <h1 class="titulo">{title}</h1>
-  <p class="intro">{description}</p>
-  <KindFilters kinds={kinds} active={activeKind} />
-  <LogList entries={page.data} />
+<DeskLayout title={`${title}${sufijo}`} description={description}>
+  <PaginaBanda
+    slot="banda"
+    aro="2"
+    etiqueta="Paso 2 de 4 · Filtrar"
+    titulo={title}
+    nota={nota}
+    foco="monitor"
+  >
+    <p>{description}</p>
+  </PaginaBanda>
+
+  <LogFiltros kinds={kinds} temas={temas} tipo={tipo} tema={tema} />
+  <LogList entries={page.data} primeraEsNueva={todo} />
   <Pagination page={page} />
 </DeskLayout>
-
-<style>
-  .titulo {
-    margin-block-end: var(--espacio-2);
-  }
-  .intro {
-    color: var(--texto-suave);
-    margin-block-end: var(--espacio-6);
-  }
-</style>

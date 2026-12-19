@@ -23,10 +23,10 @@ const { page, tema } = Astro.props as {
 const info = INFO_TEMAS[tema];
 ---
 
-{/* Sin filtros por tipo: aquí el filtro ya es el tema. */}
 <LogPage
   page={page}
-  title={`Log · ${info.nombre}`}
+  title={info.nombre}
+  nota="(mesa)"
   description={`Todo lo publicado sobre ${info.nombre.toLowerCase()}: ${info.notas}.`}
-  kinds={[]}
+  tema={tema}
 />

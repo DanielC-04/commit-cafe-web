@@ -16,22 +16,21 @@ export const getStaticPaths = (async ({ paginate }) => {
   return kinds.flatMap((kind) =>
     paginate(
       log.filter((e) => e.kind === kind),
-      { pageSize: 20, params: { kind }, props: { kinds, kind } },
+      { pageSize: 20, params: { kind }, props: { kind } },
     ),
   );
 }) satisfies GetStaticPaths;
 
-const { page, kinds, kind } = Astro.props as {
+const { page, kind } = Astro.props as {
   page: import("astro").Page<LogEntry>;
-  kinds: LogKind[];
   kind: LogKind;
 };
 ---
 
 <LogPage
   page={page}
-  title={`Log · ${KIND_LABELS[kind]}`}
+  title={KIND_LABELS[kind]}
+  nota="(del log)"
   description={`Entradas del estudio de tipo «${KIND_LABELS[kind].toLowerCase()}».`}
-  kinds={kinds}
-  activeKind={kind}
+  tipo={kind}
 />

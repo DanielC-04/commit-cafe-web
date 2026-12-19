@@ -1,0 +1,146 @@
+---
+/*
+  Una comanda: una entrada del log como el ticket de una cafetería (spec
+  7.2). La usan el riel del paso 2 (Filtrar) y la página /log, así las dos
+  se ven igual. Es un <li> con un <article>: el título es el enlace y,
+  con un ::after, toda la comanda se puede pulsar.
+  Arriba lleva una pinza: quien la use debe dejar ~1 rem libre encima.
+*/
+import { KIND_LABELS, type LogEntry } from "../lib/log";
+import { INFO_TEMAS } from "../lib/temas";
+import { formatDate, isoDate } from "../lib/format";
+
+interface Props {
+  entry: LogEntry;
+  /** Nivel del título (h2 en /log, h3 bajo el h2 del paso en el inicio). */
+  nivel?: 2 | 3;
+  /** La más nueva lleva el tipo en naranja. */
+  nueva?: boolean;
+}
+
+const { entry: e, nivel = 2, nueva = false } = Astro.props;
+const Titulo = `h${nivel}` as "h2" | "h3";
+
+const PLATAFORMAS = {
+  youtube: "YouTube",
+  tiktok: "TikTok",
+  instagram: "Instagram",
+  web: "",
+};
+const destino = e.external ? PLATAFORMAS[e.platform] || "otro sitio" : "";
+---
+
+<li class:list={["comanda", { "comanda--nueva": nueva }]}>
+  <article>
+    <p class="comanda__cab">
+      <code>#{e.hash}</code>
+      <time datetime={isoDate(e.publishedAt)}>{formatDate(e.publishedAt)}</time>
+    </p>
+    {e.tema && <p class="comanda__mesa">Mesa: {INFO_TEMAS[e.tema].nombre}</p>}
+    <Titulo class="comanda__titulo">
+      <a href={e.url} rel={e.external ? "noopener" : undefined}>
+        {e.title}
+        {destino && <span class="visually-hidden"> (en {destino})</span>}
+      </a>
+    </Titulo>
+    {e.summary && <p class="comanda__resumen">{e.summary}</p>}
+    <p class="comanda__pie">
+      <span class="comanda__tipo">{KIND_LABELS[e.kind]}</span>
+      {destino && <span>en {destino}</span>}
+    </p>
+  </article>
+</li>
+
+<style>
+  .comanda {
+    position: relative;
+    padding: var(--espacio-6) var(--espacio-5) var(--espacio-5);
+    background: var(--crema);
+    color: var(--carbon);
+    /* Sobre crema el foco va en carbón (spec 7). */
+    --foco: var(--carbon);
+    transform-origin: top center;
+  }
+  /* La pinza que sujeta la comanda. */
+  .comanda::before {
+    content: "";
+    position: absolute;
+    inset-block-start: -0.875rem;
+    inset-inline-start: 50%;
+    inline-size: 2.125rem;
+    block-size: 1.125rem;
+    margin-inline-start: -1.0625rem;
+    border: 2px solid var(--tinta-apagada);
+    border-radius: 0.25rem;
+    background: var(--crema-apagada);
+  }
+  .comanda p {
+    color: var(--tinta-apagada);
+    font-size: var(--texto-sm);
+  }
+
+  .comanda__cab,
+  .comanda__pie {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--espacio-2);
+  }
+  .comanda__cab {
+    padding-block-end: var(--espacio-2);
+    border-block-end: 1px dashed var(--tinta-apagada);
+  }
+  .comanda__mesa {
+    margin-block-start: var(--espacio-3);
+  }
+  .comanda__titulo {
+    margin-block: var(--espacio-1) var(--espacio-2);
+    font-size: 1.25rem;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .comanda__titulo a {
+    color: inherit;
+    text-decoration: none;
+  }
+  /* Toda la comanda es clicable. */
+  .comanda__titulo a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .comanda:hover .comanda__titulo a,
+  .comanda__titulo a:focus-visible {
+    text-decoration: underline;
+    text-decoration-color: var(--naranja);
+    text-decoration-thickness: 0.12em;
+  }
+  .comanda__pie {
+    margin-block-start: var(--espacio-4);
+    padding-block-start: var(--espacio-2);
+    border-block-start: 1px dashed var(--tinta-apagada);
+  }
+  .comanda__tipo {
+    padding-inline: var(--espacio-2);
+    border-radius: 0.25rem;
+    background: var(--carbon);
+    color: var(--crema);
+  }
+  .comanda--nueva .comanda__tipo {
+    background: var(--naranja);
+    color: var(--carbon);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .comanda {
+      transition: rotate 0.5s ease-out;
+    }
+    .comanda:hover,
+    .comanda:focus-within {
+      rotate: -3deg;
+    }
+    .comanda:nth-child(even):hover,
+    .comanda:nth-child(even):focus-within {
+      rotate: 3deg;
+    }
+  }
+</style>

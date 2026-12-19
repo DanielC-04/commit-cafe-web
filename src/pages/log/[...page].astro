@@ -2,20 +2,20 @@
 /* /log, /log/2, … — el log completo, paginado. No existe si está vacío. */
 import type { GetStaticPaths } from "astro";
 import LogPage from "../../components/LogPage.astro";
-import { getLog, facets, type LogEntry } from "../../lib/log";
+import { getLog, type LogEntry } from "../../lib/log";
 
 export const getStaticPaths = (async ({ paginate }) => {
   const log = await getLog();
   if (log.length === 0) return [];
-  return paginate(log, { pageSize: 20, props: { kinds: facets(log).kinds } });
+  return paginate(log, { pageSize: 20 });
 }) satisfies GetStaticPaths;
 
-const { page, kinds } = Astro.props;
+const { page } = Astro.props;
 ---
 
 <LogPage
   page={page as import("astro").Page<LogEntry>}
-  title="Log"
+  title="El log"
+  nota="(todo el riel)"
   description="Todo lo que pasa en el estudio, de lo más nuevo a lo más viejo."
-  kinds={kinds}
 />

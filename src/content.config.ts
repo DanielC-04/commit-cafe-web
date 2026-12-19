@@ -140,7 +140,7 @@ const videos = defineCollection({
   }),
 });
 
-/** Estado "Ahora" de la columna fija. Un solo archivo: src/content/now.json */
+/** Estado "Ahora" (página /estudio y escena 3D). Un solo archivo: src/content/now.json */
 const now = defineCollection({
   loader: file("./src/content/now.json"),
   schema: z.object({
