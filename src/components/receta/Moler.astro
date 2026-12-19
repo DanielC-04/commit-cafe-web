@@ -188,7 +188,12 @@ const { temas: conEntradas } = facets(await getLog());
         }
       }
       .grano {
-        animation: asomar auto ease-out backwards;
+        /* Longhands, no el atajo `animation`: el minificador mete el timeline
+           dentro del atajo y Chrome descarta la declaración entera. */
+        animation-name: asomar;
+        animation-duration: auto;
+        animation-timing-function: ease-out;
+        animation-fill-mode: backwards;
         animation-timeline: view();
         animation-range: entry 0% entry 60%;
       }

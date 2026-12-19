@@ -1,0 +1,384 @@
+---
+/*
+  Paso 3 · Servir (spec 7.2): lo que sale de la cocina.
+  - "Especial del día": el último video de YouTube, en una pizarra. La
+    miniatura se descarga en el build y se sirve desde nuestro dominio (la
+    CSP no permite imágenes de fuera). El enlace abre el video en YouTube.
+  - "Tostado en casa": los proyectos del Taller, cada uno en su bolsa de
+    café, con su origen (tecnologías) y su tueste (estado).
+*/
+import { getCollection } from "astro:content";
+import { getImage } from "astro:assets";
+import PasoCabecera from "./PasoCabecera.astro";
+import { getLog, isPublished } from "../../lib/log";
+import { formatDate, isoDate } from "../../lib/format";
+import { POR_COMPLETAR } from "../../site";
+
+const [log, proyectos] = await Promise.all([
+  getLog(),
+  getCollection("projects", isPublished),
+]);
+
+/* Especial del día: el video más reciente (no los shorts). */
+const video = log.find((e) => e.platform === "youtube" && e.kind === "video");
+let miniatura: string | undefined;
+if (video) {
+  const id = video.key.split("/")[1];
+  try {
+    const img = await getImage({
+      src: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+      width: 640,
+      height: 360,
+      fit: "cover",
+      format: "webp",
+    });
+    miniatura = img.src;
+  } catch {
+    miniatura = undefined; // sin miniatura, queda el título con su enlace
+  }
+}
+
+/* Tueste = estado del proyecto, contado como café. */
+const TUESTE = {
+  idea: "grano verde",
+  building: "en el horno",
+  shipped: "listo para servir",
+  paused: "reposando",
+  broken: "se quemó",
+} as const;
+
+// Lote 001 es el primer proyecto que se empezó.
+const lotes = new Map(
+  [...proyectos]
+    .sort((a, b) => a.data.startedAt.getTime() - b.data.startedAt.getTime())
+    .map((p, i) => [p.id, String(i + 1).padStart(3, "0")]),
+);
+const bolsas = [...proyectos].sort(
+  (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime(),
+);
+---
+
+<section class="paso pizarra" id="paso-3" aria-labelledby="t-paso-3">
+  <div class="paso__ancho">
+    <PasoCabecera
+      numero={3}
+      nombre="Servir"
+      idTitulo="t-paso-3"
+      titulo="Se sirve caliente"
+      nota="(video y taller)"
+    />
+
+    <div class="especial">
+      <h3 class="especial__titulo">
+        Especial del día <span>· {video ? "recién hecho" : "hoy"}</span>
+      </h3>
+      {video ? (
+        <a class="especial__video" href={video.url} rel="noopener">
+          {miniatura && (
+            <img
+              src={miniatura}
+              alt=""
+              width="640"
+              height="360"
+              loading="lazy"
+              decoding="async"
+            />
+          )}
+          <span class="especial__texto">
+            <span class="especial__nombre">{video.title}</span>
+            <span class="especial__meta">
+              Ver en YouTube ·{" "}
+              <time datetime={isoDate(video.publishedAt)}>
+                {formatDate(video.publishedAt)}
+              </time>
+            </span>
+          </span>
+        </a>
+      ) : (
+        <div class="especial__video especial__video--vacio">
+          <p>
+            <span class="especial__nota">
+              Aquí va el último video del canal
+            </span>
+            {POR_COMPLETAR} Todavía no hay videos publicados.
+          </p>
+        </div>
+      )}
+    </div>
+
+    <h3 class="subtitulo">Tostado en casa</h3>
+    <p class="subtitulo__intro">
+      Los proyectos, cada uno en su bolsa: de qué está hecho y cómo va el
+      tueste.
+    </p>
+    <ul class="bolsas" role="list">
+      {bolsas.map((p) => (
+        <li class="bolsa">
+          <div class="etiqueta">
+            <img
+              class="etiqueta__marca"
+              src="/brand/monocromo_oscuro.svg"
+              alt=""
+              width="34"
+              height="34"
+            />
+            <h4>
+              <a href={`/taller/${p.id}`}>{p.data.title}</a>
+            </h4>
+            <dl>
+              {p.data.stack.length > 0 && (
+                <>
+                  <dt>origen</dt>
+                  <dd>{p.data.stack.slice(0, 3).join(" + ")}</dd>
+                </>
+              )}
+              <dt>tueste</dt>
+              <dd>{TUESTE[p.data.status]}</dd>
+            </dl>
+          </div>
+          <span class="bolsa__lote">lote {lotes.get(p.id)}</span>
+        </li>
+      ))}
+      <li class="bolsa bolsa--vacia">
+        <p>
+          Próximo tueste…
+          <br />
+          se aceptan ideas
+        </p>
+      </li>
+    </ul>
+    {proyectos.length > 0 && (
+      <p class="servir__mas">
+        <a href="/taller">Ver todo el Taller</a>
+      </p>
+    )}
+  </div>
+</section>
+
+<style>
+  /* La pizarra del especial: oscura dentro de la sección crema. */
+  .especial {
+    /* Vuelve a los roles oscuros (la sección es crema). */
+    --fondo: var(--carbon-alto);
+    --texto: var(--crema);
+    --texto-suave: var(--crema-apagada);
+    --foco: var(--naranja);
+    color-scheme: dark;
+    padding: clamp(1.4rem, 1rem + 2vw, 2.75rem);
+    border: 0.75rem solid var(--tinta-apagada);
+    border-radius: 0.375rem;
+    background: var(--fondo);
+    color: var(--texto);
+  }
+  .especial__titulo {
+    margin-block-end: var(--espacio-4);
+    font-family: var(--fuente-mano);
+    font-size: clamp(2.2rem, 1.6rem + 2.2vw, 3.6rem);
+    line-height: 1;
+  }
+  .especial__titulo span {
+    color: var(--naranja);
+  }
+  .especial__video {
+    display: grid;
+    aspect-ratio: 16 / 9;
+    border-radius: 0.25rem;
+    overflow: clip;
+    text-decoration: none;
+  }
+  .especial__video > * {
+    grid-area: 1 / 1;
+  }
+  .especial__video img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .especial__texto {
+    align-self: end;
+    display: grid;
+    gap: var(--espacio-1);
+    padding: var(--espacio-6) var(--espacio-5) var(--espacio-5);
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--carbon) 92%, transparent),
+      transparent
+    );
+  }
+  .especial__nombre {
+    font-family: var(--fuente-titulos);
+    font-size: var(--titulo-3);
+    font-weight: 700;
+    line-height: 1.15;
+  }
+  .especial__video:hover .especial__nombre,
+  .especial__video:focus-visible .especial__nombre {
+    text-decoration: underline;
+    text-decoration-color: var(--naranja);
+  }
+  .especial__meta {
+    color: var(--texto-suave);
+    font-size: var(--texto-sm);
+  }
+  .especial__video--vacio {
+    place-items: center;
+    padding: var(--espacio-4);
+    border: 2px dashed var(--crema-apagada);
+    color: var(--texto-suave);
+    text-align: center;
+  }
+  .especial__nota {
+    display: block;
+    color: var(--texto);
+    font-family: var(--fuente-mano);
+    font-size: 1.6rem;
+  }
+
+  .subtitulo {
+    margin-block: clamp(3.75rem, 2rem + 5vw, 6.25rem) var(--espacio-2);
+    font-size: clamp(1.8rem, 1.3rem + 1.8vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .subtitulo__intro {
+    margin-block-end: var(--espacio-8);
+    color: var(--texto-suave);
+  }
+
+  .bolsas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13.75rem, 1fr));
+    gap: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
+    padding: 0;
+    list-style: none;
+  }
+  .bolsa {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 20.5rem;
+    padding: var(--espacio-12) var(--espacio-4) var(--espacio-6);
+    background: var(--carbon);
+    color: var(--crema);
+    /* Cierre dentado arriba, como una bolsa de café. */
+    clip-path: polygon(
+      0 14px,
+      5% 0,
+      10% 14px,
+      15% 0,
+      20% 14px,
+      25% 0,
+      30% 14px,
+      35% 0,
+      40% 14px,
+      45% 0,
+      50% 14px,
+      55% 0,
+      60% 14px,
+      65% 0,
+      70% 14px,
+      75% 0,
+      80% 14px,
+      85% 0,
+      90% 14px,
+      95% 0,
+      100% 14px,
+      100% 100%,
+      0 100%
+    );
+  }
+  .bolsa:nth-child(even):not(.bolsa--vacia) {
+    background: var(--tinta-apagada);
+  }
+  .etiqueta {
+    inline-size: 100%;
+    padding: var(--espacio-4) var(--espacio-3);
+    border-radius: 50% / 18%;
+    background: var(--crema);
+    color: var(--carbon);
+    text-align: center;
+  }
+  .etiqueta__marca {
+    margin-inline: auto;
+  }
+  .etiqueta h4 {
+    margin-block: var(--espacio-2) var(--espacio-1);
+    font-family: var(--fuente-titulos);
+    font-size: 1.2rem;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .etiqueta h4 a {
+    text-decoration: none;
+  }
+  /* Toda la bolsa es clicable. */
+  .etiqueta h4 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .bolsa:hover h4 a,
+  .etiqueta h4 a:focus-visible {
+    text-decoration: underline;
+    text-decoration-color: var(--naranja);
+  }
+  /* El foco del enlace estirado se dibuja en la etiqueta (la bolsa recorta). */
+  .etiqueta h4 a:focus-visible {
+    outline: none;
+  }
+  .etiqueta:has(a:focus-visible) {
+    outline: 3px solid var(--carbon);
+    outline-offset: 3px;
+  }
+  .etiqueta dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.125rem var(--espacio-2);
+    margin-block-start: var(--espacio-3);
+    font-size: 0.8rem;
+    text-align: start;
+  }
+  .etiqueta dt {
+    color: var(--tinta-apagada);
+  }
+  .bolsa__lote {
+    margin-block-start: var(--espacio-4);
+    color: var(--crema-apagada);
+    font-size: var(--texto-sm);
+  }
+  .bolsa--vacia {
+    border: 2px dashed var(--tinta-apagada);
+    background: transparent;
+    clip-path: none;
+    color: var(--tinta-apagada);
+    text-align: center;
+  }
+  .bolsa--vacia p {
+    font-family: var(--fuente-mano);
+    font-size: 1.7rem;
+    line-height: 1.1;
+  }
+
+  .servir__mas {
+    margin-block-start: var(--espacio-8);
+    font-weight: 600;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .bolsa,
+    .etiqueta {
+      transition:
+        translate 0.4s ease-out,
+        rotate 0.4s ease-out;
+    }
+    .bolsa:has(a):hover,
+    .bolsa:focus-within {
+      translate: 0 -0.625rem;
+    }
+    .bolsa:has(a):hover .etiqueta {
+      rotate: -3deg;
+    }
+  }
+</style>

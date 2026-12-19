@@ -27,7 +27,7 @@ const paso = path === "" ? "Recién llegado" : actual?.label;
 
   {paso && (
     <p class="barra__paso">
-      Receta del día · <b>{paso}</b>
+      Receta del día · <b data-paso-actual>{paso}</b>
     </p>
   )}
 

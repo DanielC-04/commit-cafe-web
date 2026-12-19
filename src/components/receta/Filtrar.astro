@@ -302,7 +302,12 @@ const PLATAFORMAS = {
         }
       }
       .ticket {
-        animation: colgar auto ease-out backwards;
+        /* Longhands, no el atajo `animation`: el minificador mete el timeline
+           dentro del atajo y Chrome descarta la declaración entera. */
+        animation-name: colgar;
+        animation-duration: auto;
+        animation-timing-function: ease-out;
+        animation-fill-mode: backwards;
         animation-timeline: view(block);
         animation-range: entry 10% entry 80%;
       }
