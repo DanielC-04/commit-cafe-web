@@ -4,12 +4,10 @@
   Contiene: el estudio, el nombre, la frase (solo en inicio), el estado
   "Ahora", la navegación por secciones y los canales.
 */
-import { getCollection, getEntry } from "astro:content";
-import { getImage } from "astro:assets";
+import { getEntry } from "astro:content";
 import EstudioIlustracion, { type Foco } from "./EstudioIlustracion.astro";
 import { getSections } from "../lib/sections";
-import { isPublished, getLog } from "../lib/log";
-import type { DatosEscena } from "../scripts/estudio/tipos";
+import { datosDeEscena } from "../lib/escena";
 import { SITE, POR_COMPLETAR, type SocialKey } from "../site";
 
 interface Props {
@@ -21,54 +19,11 @@ interface Props {
 
 const { home = false, foco = "general", tazaVolcada = false } = Astro.props;
 
-const [sections, now, projects, breaks, log] = await Promise.all([
+const [sections, now, datosEscena] = await Promise.all([
   getSections(),
   getEntry("now", "estudio"),
-  getCollection("projects", isPublished),
-  getCollection("breaks", isPublished),
-  getLog(),
+  datosDeEscena(foco, tazaVolcada),
 ]);
-
-/*
-  Datos para la escena 3D (fase 1b). Viajan en un atributo data-* (no en un
-  <script> en línea) para no chocar con la CSP. Solo enlaza objetos cuya
-  sección existe (puerta de contenido).
-*/
-const enlaces = Object.fromEntries(
-  sections.filter((s) => s.objeto !== "general").map((s) => [s.objeto, s.href]),
-);
-/*
-  Último video: la miniatura se descarga y optimiza en el build y se sirve
-  desde nuestro dominio (sin CSP extra ni conexiones a Google al visitar).
-  Si el build no puede descargarla, el monitor simplemente no la muestra.
-*/
-let video: DatosEscena["video"];
-const ultimoVideo = log.find((e) => e.platform === "youtube");
-if (ultimoVideo) {
-  const id = ultimoVideo.key.split("/")[1];
-  try {
-    const img = await getImage({
-      src: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`,
-      width: 448,
-      height: 252,
-      format: "webp",
-    });
-    video = { img: img.src, url: ultimoVideo.url, title: ultimoVideo.title };
-  } catch {
-    video = undefined;
-  }
-}
-
-const datosEscena: DatosEscena = {
-  foco,
-  tazaVolcada,
-  proyectos: projects.length,
-  roturas: breaks.length > 0,
-  ahora: now?.data.building ?? POR_COMPLETAR,
-  entradas: log.slice(0, 4).map((e) => ({ hash: e.hash, title: e.title })),
-  enlaces,
-  video,
-};
 
 const path = Astro.url.pathname
   .replace(/(index)?\.html$/, "")
@@ -97,8 +52,8 @@ const canales = (Object.keys(SITE.social) as SocialKey[])
     <span class="estudio-marco">
       <EstudioIlustracion
         foco={foco}
-        proyectos={projects.length}
-        roturas={breaks.length > 0}
+        proyectos={datosEscena.proyectos}
+        roturas={datosEscena.roturas}
         tazaVolcada={tazaVolcada}
       />
     </span>
