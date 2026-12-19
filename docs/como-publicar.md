@@ -44,6 +44,7 @@ title: "Por qué git rebase me asustaba"
 summary: "Un minuto explicando rebase con café."
 kind: short # short (video corto) o note (nota escrita)
 platform: tiktok # youtube, tiktok, instagram o web
+tema: programacion # programacion, ciencia o historia (si lo quitas, es programacion)
 url: https://www.tiktok.com/@[POR COMPLETAR]/video/123
 publishedAt: 2026-11-21
 tags: [git]

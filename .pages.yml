@@ -243,6 +243,19 @@ content:
               label: Instagram
             - name: web
               label: Web (nota propia)
+      # Debe coincidir con TEMAS en src/lib/temas.ts.
+      - name: tema
+        label: Tema
+        type: select
+        default: programacion
+        options:
+          values:
+            - name: programacion
+              label: Programación
+            - name: ciencia
+              label: Ciencia y tecnología
+            - name: historia
+              label: Historia y cultura
       - name: url
         label: URL
         type: string

@@ -11,6 +11,7 @@ import { glob, file } from "astro/loaders";
 import { z } from "astro/zod";
 import { youtubeLoader } from "./lib/youtube-loader";
 import { SITE } from "./site";
+import { TEMAS } from "./lib/temas";
 
 /** Campos que comparten todas las entradas publicables. */
 const base = {
@@ -111,6 +112,11 @@ const posts = defineCollection({
       summary: z.string().max(200),
       kind: z.enum(["short", "note"]),
       platform: plataforma,
+      /** De qué tema habla (spec 5). Si no se elige, es programación. */
+      tema: z.preprocess(
+        (valor) => (valor === "" ? undefined : valor),
+        z.enum(TEMAS).default("programacion"),
+      ),
       /** Enlace externo (obligatorio si la plataforma no es "web"). */
       url: urlOpcional,
       project: z.preprocess(aIdDeProyecto, reference("projects").optional()),

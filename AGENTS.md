@@ -1,6 +1,6 @@
 # Commit&Cafe web — reglas del proyecto
 
-La especificación completa está en [`docs/spec.md`](docs/spec.md) (v1.1). Léela antes de cambiar algo. Este archivo resume lo que hay que tener presente siempre.
+La especificación completa está en [`docs/spec.md`](docs/spec.md) (v1.3). Léela antes de cambiar algo. Este archivo resume lo que hay que tener presente siempre.
 
 ## Con quién trabajas
 
