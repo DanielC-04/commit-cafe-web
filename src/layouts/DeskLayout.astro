@@ -4,10 +4,12 @@
   - Escritorio: columna izquierda fija (~5/12) con el estudio; contenido
     a la derecha (~7/12).
   - Móvil: la columna se reduce a una cabecera y todo va en una columna.
+  Arriba de todo va la barra de la receta (spec 7.2).
   La columna tiene view-transition-name para que no "parpadee" al cambiar
   de página: el navegador la mantiene y solo cambia el contenido.
 */
 import BaseLayout from "./BaseLayout.astro";
+import Barra from "../components/Barra.astro";
 import DeskColumn from "../components/DeskColumn.astro";
 import type { Foco } from "../components/EstudioIlustracion.astro";
 
@@ -23,6 +25,7 @@ const { home, foco, tazaVolcada, ...base } = Astro.props;
 
 <BaseLayout {...base}>
   <slot name="head" slot="head" />
+  <Barra />
   <div class="desk">
     <header class="desk__columna">
       <DeskColumn home={home} foco={foco} tazaVolcada={tazaVolcada} />
@@ -41,7 +44,7 @@ const { home, foco, tazaVolcada, ...base } = Astro.props;
   .desk {
     display: grid;
     grid-template-columns: 1fr;
-    min-block-size: 100dvb;
+    min-block-size: calc(100dvb - var(--alto-barra));
   }
 
   .desk__columna {
@@ -77,8 +80,9 @@ const { home, foco, tazaVolcada, ...base } = Astro.props;
     }
     .desk__columna {
       position: sticky;
-      inset-block-start: 0;
-      block-size: 100dvb;
+      /* Se pega justo debajo de la barra superior. */
+      inset-block-start: var(--alto-barra);
+      block-size: calc(100dvb - var(--alto-barra));
       display: grid;
       /* Una sola fila del alto exacto de la columna (no del contenido). */
       grid-template-rows: minmax(0, 1fr);
