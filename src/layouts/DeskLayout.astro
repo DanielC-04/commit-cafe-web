@@ -114,6 +114,10 @@ const { home, foco, tazaVolcada, ...base } = Astro.props;
     padding: 0;
     max-inline-size: none;
   }
+  /* Deja sitio a la cafetera lateral (--lateral es 0 en pantallas estrechas). */
+  .desk--inicio {
+    padding-inline-end: var(--lateral);
+  }
   @media (min-width: 64rem) {
     .desk.desk--inicio {
       grid-template-columns: 1fr;
