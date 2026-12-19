@@ -29,6 +29,10 @@
     --fuente-titulos: var(--font-outfit);
     --fuente-texto: var(--font-figtree);
     --fuente-codigo: var(--font-jetbrains);
+    --fuente-mano: var(--font-caveat); /* solo notas cortas (spec 7.2) */
+
+    /* Alto de la barra superior: la columna del estudio se pega debajo. */
+    --alto-barra: 3.5rem;
 
     /* Escala tipográfica fluida: crece con la pantalla, con límites. */
     --texto-sm: 0.875rem;

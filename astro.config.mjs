@@ -69,6 +69,15 @@ export default defineConfig({
       subsets: ["latin"],
       fallbacks: ["monospace"],
     },
+    {
+      // Letra manuscrita, solo para notas cortas (spec 7.2).
+      provider: fontProviders.fontsource(),
+      name: "Caveat",
+      cssVariable: "--font-caveat",
+      weights: ["400 700"],
+      subsets: ["latin"],
+      fallbacks: ["cursive"],
+    },
   ],
 
   // Seguridad: Astro calcula un hash de cada script y estilo que genera y

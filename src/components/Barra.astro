@@ -1,0 +1,269 @@
+---
+/*
+  Barra superior de la receta (spec 7.2): logo, "Receta del día" con la
+  sección actual y el botón "La carta", que abre un <dialog> con las
+  secciones del sitio. La carta respeta la puerta de contenido: solo
+  enlaza secciones que tienen entradas (getSections).
+*/
+import { getSections } from "../lib/sections";
+
+const secciones = await getSections();
+
+const path = Astro.url.pathname
+  .replace(/(index)?\.html$/, "")
+  .replace(/\/$/, "");
+const esActual = (href: string) => path === href || path.startsWith(`${href}/`);
+
+const actual = secciones.find((s) => esActual(s.href));
+// En el inicio todavía no se ha "pedido" nada.
+const paso = path === "" ? "Recién llegado" : actual?.label;
+---
+
+<header class="barra">
+  <a class="barra__logo" href="/">
+    <img src="/brand/icono.svg" alt="" width="32" height="32" />
+    <span>Commit&amp;Cafe</span>
+  </a>
+
+  {paso && (
+    <p class="barra__paso">
+      Receta del día · <b>{paso}</b>
+    </p>
+  )}
+
+  <button
+    class="barra__boton"
+    type="button"
+    aria-haspopup="dialog"
+    aria-controls="carta"
+    data-abre-carta
+  >
+    La carta
+  </button>
+</header>
+
+<dialog
+  id="carta"
+  class="carta pizarra"
+  aria-labelledby="carta-titulo"
+  closedby="any"
+>
+  <h2 id="carta-titulo">La carta</h2>
+  <p class="carta__nota">lo que se sirve hoy</p>
+  <nav aria-label="Secciones">
+    <ol>
+      {secciones.map((s, i) => (
+        <li>
+          <a href={s.href} aria-current={esActual(s.href) ? "page" : undefined}>
+            <span>{s.label}</span>
+            <span class="carta__numero">{String(i + 1).padStart(2, "0")}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+  <form method="dialog">
+    <button class="carta__cerrar" type="submit">
+      Cerrar la carta
+    </button>
+  </form>
+</dialog>
+
+<script>
+  const carta = document.querySelector<HTMLDialogElement>("#carta");
+  const boton = document.querySelector<HTMLButtonElement>("[data-abre-carta]");
+
+  if (carta && boton) {
+    // showModal(): la carta queda encima de todo, atrapa el foco y Esc la cierra.
+    boton.addEventListener("click", () => carta.showModal());
+
+    // Safari aún no entiende closedby="any": cerrar al tocar fuera de la carta.
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      carta.addEventListener("click", (evento) => {
+        if (evento.target !== carta) return;
+        const caja = carta.getBoundingClientRect();
+        const dentro =
+          caja.top <= evento.clientY &&
+          evento.clientY <= caja.bottom &&
+          caja.left <= evento.clientX &&
+          evento.clientX <= caja.right;
+        if (!dentro) carta.close();
+      });
+    }
+  }
+</script>
+
+<style>
+  .barra {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: var(--espacio-4);
+    block-size: var(--alto-barra);
+    padding-inline: var(--espacio-4);
+    background: var(--fondo);
+    border-block-end: var(--borde);
+  }
+
+  .barra__logo {
+    display: flex;
+    align-items: center;
+    gap: var(--espacio-2);
+    min-block-size: var(--objetivo-tactil);
+    font-family: var(--fuente-titulos);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .barra__paso {
+    margin-inline-start: auto;
+    color: var(--texto-suave);
+    font-size: var(--texto-sm);
+  }
+  .barra__paso b {
+    color: var(--texto);
+    font-weight: 600;
+  }
+
+  .barra__boton {
+    margin-inline-start: auto;
+    min-block-size: var(--objetivo-tactil);
+    padding-inline: var(--espacio-4);
+    border: 1px solid var(--vivo);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--texto);
+    font-family: var(--fuente-titulos);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .barra__boton:hover {
+    background: var(--vivo);
+    color: var(--carbon);
+  }
+  /* Si se ve el paso, él empuja todo a la derecha; el botón va a su lado. */
+  .barra__paso + .barra__boton {
+    margin-inline-start: 0;
+  }
+
+  /* En pantallas estrechas no cabe el paso: queda logo y botón. */
+  @media (max-width: 34rem) {
+    .barra__paso {
+      display: none;
+    }
+    .barra__paso + .barra__boton {
+      margin-inline-start: auto;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .barra {
+      padding-inline: var(--espacio-12);
+    }
+  }
+
+  /* La carta: un menú de cafetería sobre crema (clase .pizarra en base.css). */
+  .carta {
+    inline-size: min(28rem, calc(100% - 2rem));
+    max-block-size: calc(100dvb - 2rem);
+    margin: auto;
+    padding: var(--espacio-8) var(--espacio-8) var(--espacio-6);
+    border: 0;
+    border-radius: var(--radio);
+  }
+  .carta:modal {
+    /* El scroll dentro de la carta no mueve la página de atrás. */
+    overscroll-behavior: contain;
+  }
+  .carta::backdrop {
+    background: color-mix(in srgb, var(--carbon) 75%, transparent);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .carta h2 {
+    text-align: center;
+    font-weight: 800;
+  }
+  .carta__nota {
+    margin-block-end: var(--espacio-6);
+    text-align: center;
+    color: var(--texto-suave);
+    font-family: var(--fuente-mano);
+    font-size: 1.5rem;
+    max-inline-size: none;
+  }
+
+  .carta ol {
+    padding: 0;
+    list-style: none;
+  }
+  .carta li a {
+    display: flex;
+    align-items: baseline;
+    gap: var(--espacio-2);
+    min-block-size: var(--objetivo-tactil);
+    padding-block: var(--espacio-2);
+    font-family: var(--fuente-titulos);
+    font-size: var(--texto-lg);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  /* Los puntitos de carta de restaurante entre el nombre y el número. */
+  .carta li a::after {
+    content: "";
+    order: 1;
+    flex: 1;
+    border-block-end: 2px dotted var(--texto-suave);
+  }
+  .carta__numero {
+    order: 2;
+    color: var(--texto-suave);
+    font-variant-numeric: tabular-nums;
+  }
+  .carta li a:hover span:first-child,
+  .carta li a[aria-current="page"] span:first-child {
+    text-decoration: underline;
+    text-decoration-color: var(--naranja);
+    text-decoration-thickness: 0.15em;
+    text-underline-offset: 0.2em;
+  }
+  .carta li a[aria-current="page"] span:first-child {
+    font-weight: 700;
+  }
+
+  .carta__cerrar {
+    display: block;
+    margin: var(--espacio-6) auto 0;
+    min-block-size: var(--objetivo-tactil);
+    padding-inline: var(--espacio-6);
+    border: 2px solid var(--texto);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--texto);
+    font-family: var(--fuente-titulos);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .carta__cerrar:hover {
+    background: var(--texto);
+    color: var(--fondo);
+  }
+
+  /* Entrada suave de la carta (sin animación si se pide menos movimiento). */
+  @media (prefers-reduced-motion: no-preference) {
+    .carta[open] {
+      transition:
+        opacity 0.2s ease-out,
+        translate 0.2s ease-out;
+    }
+    @starting-style {
+      .carta[open] {
+        opacity: 0;
+        translate: 0 1rem;
+      }
+    }
+  }
+</style>
